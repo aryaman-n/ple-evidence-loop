@@ -147,7 +147,7 @@ class ProtocolIntegrationTests(unittest.IsolatedAsyncioTestCase):
         signed_block = {"type": "thinking", "thinking": "synthetic opaque data",
                         "signature": "opaque-signed-block"}
         other = "reasoning" if field == "reasoning_content" else "reasoning_content"
-        fragments = [chunk({field: "synthetic-a", other: "",
+        fragments = [chunk({field: "synthetic-a", other: "", "channel": "analysis",
                             "provider_specific_fields": {"thinking_blocks": [signed_block]},
                             "extra_content": {"opaque": "turn-signature"}}),
                      chunk({field: "-b"})]
@@ -164,7 +164,7 @@ class ProtocolIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 message = next(m for m in captured[-1]["messages"] if m.get("tool_calls"))
                 # A strict provider rejects the wrong name, as the live field
                 # probe did; this fixture never makes a network connection.
-                if message.get(field) != "synthetic-a-b" or other in message:
+                if message.get(field) != "synthetic-a-b" or other in message or "channel" in message:
                     return http.Response(400, json={"error": {
                         "message": "unexpected assistant field", "code": "unsupported_parameter"}})
             body = "".join("data: " + item.model_dump_json(exclude_none=True) + "\n\n"
@@ -184,6 +184,7 @@ class ProtocolIntegrationTests(unittest.IsolatedAsyncioTestCase):
         message = next(m for m in captured[1]["messages"] if m.get("tool_calls"))
         self.assertEqual(message[field], "synthetic-a-b")
         self.assertNotIn(other, message)
+        self.assertNotIn("channel", message)
         self.assertEqual(message["provider_specific_fields"]["thinking_blocks"], [signed_block])
         self.assertEqual(message["extra_content"], {"opaque": "turn-signature"})
         call = message["tool_calls"][0]

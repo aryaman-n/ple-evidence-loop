@@ -115,6 +115,7 @@ CALL_FIELDS = {"index", "id", "type", "function"}
 FUNCTION_FIELDS = {"name", "arguments"}
 DELTA_FIELDS = {
     "role",
+    "channel",  # Response routing metadata; not an assistant request field.
     "content",
     "tool_calls",
     "function_call",
