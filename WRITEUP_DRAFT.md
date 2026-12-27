@@ -1,8 +1,8 @@
 # PLE Evidence Loop: verify the artifact, then repair the defect
 
-**Working draft — not ready for submission.** No PLE development task has been run. This document contains the implemented approach and planned experiments; it makes no measured performance claim. Replace this status with a supported headline finding only after evaluation.
+**Working draft — not ready for submission.** The implementation passes 34 offline software tests and the official Docker build. No PLE development task has been run, so its engineering accuracy and score–cost benefit remain unmeasured. The required experimental results must be added before submission.
 
-**Submission commit:** pending evaluated release. **Project link:** pending published repository.
+**Evaluated submission commit:** pending. **Implementation checkpoint:** `9d2c06c47ef1f7b456cde180dc588aba41df57ef`. **Project link:** pending published repository. The checkpoint contains software and tests, not development-set artifacts.
 
 ## Approach and architecture
 
@@ -19,6 +19,8 @@ The official engine supplies streaming, model-signature preservation, API retry 
 ## Insight and failure analysis
 
 The central test is whether review improves the submitted artifacts enough to justify its cost. We will compare the full harness with verification disabled under a matched total resource ceiling, and separately disable the explicit acceptance contract. We will report regressions as well as improvements. A review that notices a defect but cannot finish repairing it is a failure to deliver, even if its diagnosis is accurate.
+
+Local software testing already exposed concrete delivery risks. Cancellation during a repair could replace a completed delivery manifest with unfinished progress text. The controller now retains completed worker/repair answers separately, and regression tests confirm that reviewer output and interrupted repair narration cannot overwrite them. A second edge case appeared when adding image inspection to a full MCP tool list: it could exceed the provider's tool-count limit. Reserving the image-tool slot before selecting direct tools or catalog lookup fixes that boundary. We also corrected multimodal message conversion for the Responses API and removed raw exception bodies from diagnostics. These are verified software fixes, not measured PLE score improvements.
 
 Failure labels will come from inspection of actual outputs and grader evidence: input extraction, unsupported assumptions or standards, units and arithmetic, constraint violations, output format or path, tool/API failure, and unfinished work. Unrun or ungraded tasks will be identified separately. Labels will not be inferred from task names. No failure distribution is available yet.
 
@@ -48,10 +50,21 @@ The authorized development budget is $500 including model calls, judging, and co
 
 ## Reproduction and current evidence
 
-The harness has local software tests; these test control flow and accounting, not engineering accuracy. The official configuration validator accepts `submission.yaml`. Full official smoke, MCP, cancellation, and artifact checks are still pending a working model endpoint and generated artifacts. The dev dataset requires approved Hugging Face access.
+| Evidence | Observed status |
+|---|---|
+| Offline unit and protocol integration tests | 34 passed; synthetic inputs and in-memory model/WebSocket transports |
+| Official configuration validation | Passed |
+| Official Docker build | Passed; 115 MiB bundle |
+| Full official `kit check` | Stops at missing model endpoint configuration |
+| Development tasks evaluated | 0 of 29; no benchmark mean available |
+| Two-model comparison and score–cost/failure figures | Not available |
+
+The tests exercise control flow, protocol framing, streamed tool calls, usage accounting, cancellation, review/repair behavior, and analysis calculations. They do not measure engineering accuracy or live-provider compatibility. Full official smoke, MCP, cancellation, and artifact checks remain pending a working endpoint and generated artifacts. The dev dataset requires approved Hugging Face access.
 
 Run the official kit, generate unpacked `artifacts/` with `eval/run.py`, validate and regrade them, and commit the harness and matching artifacts together. The final write-up must contain the repository URL and its exact 40-character release SHA. No fabricated artifacts or synthetic test results will be presented as development-set evidence.
 
 Sources: [competition requirements](https://www.kaggle.com/competitions/physical-engineerings-last-exam/overview), [official kit](https://github.com/google-research/ple), [protocol](https://github.com/google-research/ple/blob/main/docs/protocol.md), [artifact contract](https://github.com/google-research/ple/blob/main/docs/artifacts.md), [dataset](https://huggingface.co/datasets/google/physical-engineerings-last-exam).
+
+AI tools assisted implementation, testing, review, and drafting. Upstream code attribution is retained in `NOTICE`; measured checks are distinguished from unperformed experiments. This disclosure does not replace the participant's responsibility for accuracy, originality, rights, and compliance.
 
 Documentation license: CC BY 4.0.
