@@ -36,7 +36,7 @@ Source: [live overview and evaluation rubric](https://www.kaggle.com/competition
 | GitHub Project Link and exact 40-character commit SHA | Local checkpoint exists; remote repository not published |
 | Root harness entry point, submission.yaml, compatible license | Prepared; Apache-2.0 attribution retained |
 | Generated unpacked artifacts, at most 512 MiB / 10,000 files, no LFS/symlinks | Missing |
-| Passing official kit check and kit artifacts | Configuration/build pass; full check blocked; no artifacts |
+| Passing official kit check and kit artifacts | Current configuration/build pass; 36 software tests pass; full check blocked; no artifacts |
 | Public repository at competition close; reviewer GitHub App if private during competition | Pending |
 
 The five Stage 1 criteria total 100 points:
@@ -53,4 +53,6 @@ Top 100 eligible Stage 1 entries advance. Stage 2 runs 56 hidden tasks three tim
 
 ## Verified account and work status
 
-The accessible browser is signed out of both Hugging Face and Kaggle. No Hugging Face cached token or named token store was found at the standard local cache location. Dataset approval, model access, and larger evaluation compute are still needed. No competition submission or paid model/cloud run has been made by this work. The authorized $500 budget remains available.
+The live Hugging Face dataset page confirms account access, and the user-approved official OAuth CLI login completed successfully. Local authentication is available. The canonical private archive for dataset revision `a10b6d1b56534e2b029615b9df903e13d0a20ad7` is complete and verified: 33,416 files, 955,890,946 uncompressed bytes, 29 tasks, and 166 unique LFS objects checked. It preserves case-sensitive paths and must be extracted on a case-sensitive Linux host; the raw checkout and original partial download are not usable evaluation directories. Kaggle sign-in and competition registration remain unresolved; no competition submission has been made.
+
+A free model endpoint, compatible free judge, and adequate free evaluation compute are still needed. No development task or paid model/cloud run has been made by this work. The user's latest instruction sets a hard **$0 total spending limit**, superseding the earlier $500 authorization. Free local work may continue; paid calls, billing activation, and paid cloud resources are not authorized. There is no valid PLE score yet.

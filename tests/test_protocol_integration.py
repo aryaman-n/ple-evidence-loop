@@ -175,6 +175,52 @@ class ProtocolIntegrationTests(unittest.IsolatedAsyncioTestCase):
         logs = "\n".join(m["text"] for m in ws.sent if m["type"] == "log")
         self.assertNotIn(REPORT.strip(), logs)
 
+    async def test_metered_unfinished_stream_is_counted_before_retry(self):
+        ws = EvaluatorSocket()
+        unfinished = [item for item in turn(text="Discard this incomplete draft")
+                      if not item.choices or item.choices[0].finish_reason is None]
+        model = ModelTransport([
+            unfinished,
+            turn("write_file", {"path": "report.md", "content": REPORT}),
+            turn("read_file", {"path": "report.md"}),
+            turn(text=MANIFEST),
+        ])
+        with patch.object(engine, "RETRY_WAITS", (0,)):
+            await self.run_session(ws, model)
+        usage = [m for m in ws.sent if m["type"] == "usage"]
+        self.assertEqual(len(model.requests), 4)
+        self.assertEqual(len(usage), 4)
+        self.assertEqual(sum(m["output_tokens"] for m in usage), 60)
+        self.assertIn(MANIFEST, ws.sent[-1]["final_message"])
+        self.assertNotIn("incomplete draft", json.dumps(model.requests[-1]["messages"]))
+
+    async def test_compaction_usage_is_reported_once_without_replacing_manifest(self):
+        ws = EvaluatorSocket()
+        model = ModelTransport([turn(text="Compact factual task notes")])
+        async def compact(session):
+            session.final_message = MANIFEST
+            phase = serve.PhaseSession(session, session.instruction, 300,
+                                       propagate_final=True)
+            settings = serve.Settings(images=False)
+            budget = serve.Budget(settings)
+            worker = serve.PhaseAgent(phase, budget, "work", settings, 10, 100000)
+            worker.messages = [{"role": "system", "content": "Engineering task"},
+                               {"role": "user", "content": "Requested deliverable"}]
+            worker.messages += [{"role": "assistant" if i % 2 == 0 else "user",
+                                 "content": f"Factual checkpoint {i}"} for i in range(16)]
+            self.assertTrue(await worker.compact(force=True))
+            self.assertEqual(budget.calls, 1)
+            self.assertEqual(budget.output_charged, 15)
+            self.assertEqual(budget.input_observed, 40)
+            self.assertEqual(session.final_message, MANIFEST)
+            self.assertEqual(phase.completed_message, "")
+            return MANIFEST
+        await self.run_session(ws, model, compact)
+        usage = [m for m in ws.sent if m["type"] == "usage"]
+        self.assertEqual(len(usage), 1)
+        self.assertEqual(usage[0]["output_tokens"], 15)
+        self.assertEqual(ws.sent[-1]["final_message"], MANIFEST)
+
     async def test_cancellation_preserves_file_and_latest_worker_manifest(self):
         ws = EvaluatorSocket()
         model = ModelTransport([

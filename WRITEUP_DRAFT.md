@@ -1,8 +1,8 @@
 # PLE Evidence Loop: verify the artifact, then repair the defect
 
-**Working draft — not ready for submission.** The implementation passes 34 offline software tests and the official Docker build. No PLE development task has been run, so its engineering accuracy and score–cost benefit remain unmeasured. The required experimental results must be added before submission.
+**Working draft — not ready for submission.** The current implementation passes 36 offline software tests, official configuration validation, and a fresh official Docker build. No PLE development task has been run, so its engineering accuracy and score–cost benefit remain unmeasured. The required experimental results must be added before submission.
 
-**Evaluated submission commit:** pending. **Implementation checkpoint:** `9d2c06c47ef1f7b456cde180dc588aba41df57ef`. **Project link:** pending published repository. The checkpoint contains software and tests, not development-set artifacts.
+**Evaluated submission commit:** pending. **Original implementation checkpoint:** `9d2c06c47ef1f7b456cde180dc588aba41df57ef`. **Project link:** pending published repository. The checkpoint contains software and tests, not development-set artifacts; subsequent fixes are recorded in the repository history.
 
 ## Approach and architecture
 
@@ -42,9 +42,9 @@ The experiment plan prioritizes all 29 dev tasks on two model families. Record e
 
 ## Efficiency and scaling
 
-A shared governor bounds attempted model calls and requested output tokens across work, review, repair, retries, and compaction. Failed streams without usage retain their full output reservation. Input-token control uses observed usage and therefore is not a hard billing limit. Separate phase clocks and a final-response reserve prevent an individual phase from consuming the entire task deadline.
+A shared governor bounds attempted model calls and requested output tokens across work, review, repair, retries, and compaction. Failed streams without usage retain their full output reservation. Provider-reported usage from unfinished streams is retained; an omission in that accounting was fixed and covered by two regression tests. Input-token control uses observed usage and therefore is not a hard billing limit. Separate phase clocks and a final-response reserve prevent an individual phase from consuming the entire task deadline.
 
-The authorized development budget is $500 including model calls, judging, and compute. Stage allocation and stopping rules are recorded in `research/EXPERIMENT_PLAN.md`. Provider usage and invoices must be reconciled before expanding the experiment; token caps alone do not enforce a dollar budget.
+The current development spending limit is **$0 total**, superseding the earlier $500 authorization. No paid resources have been used. The plan in `research/EXPERIMENT_PLAN.md` permits free local work and makes live evaluation conditional on verified free model/judge access and adequate free compute. Token caps alone cannot guarantee zero charges.
 
 **Figure 3, pending:** dev score against reported tokens or runtime for matched task coverage. Dollar costs will be shown only with documented applicable prices and explicit treatment of judge and infrastructure charges. No accuracy plateau or headroom estimate can be supported before those runs.
 
@@ -52,14 +52,14 @@ The authorized development budget is $500 including model calls, judging, and co
 
 | Evidence | Observed status |
 |---|---|
-| Offline unit and protocol integration tests | 34 passed; synthetic inputs and in-memory model/WebSocket transports |
+| Offline unit and protocol integration tests | 36 passed currently; synthetic inputs and in-memory model/WebSocket transports; earlier checkpoint passed 34 |
 | Official configuration validation | Passed |
-| Official Docker build | Passed; 115 MiB bundle |
+| Official Docker build | Current code passed; 115 MiB bundle |
 | Full official `kit check` | Stops at missing model endpoint configuration |
 | Development tasks evaluated | 0 of 29; no benchmark mean available |
 | Two-model comparison and score–cost/failure figures | Not available |
 
-The tests exercise control flow, protocol framing, streamed tool calls, usage accounting, cancellation, review/repair behavior, and analysis calculations. They do not measure engineering accuracy or live-provider compatibility. Full official smoke, MCP, cancellation, and artifact checks remain pending a working endpoint and generated artifacts. The dev dataset requires approved Hugging Face access.
+The tests exercise control flow, protocol framing, streamed tool calls, usage accounting, cancellation, review/repair behavior, and analysis calculations. They do not measure engineering accuracy or live-provider compatibility. Full official smoke, MCP, cancellation, and artifact checks remain pending a working free endpoint and generated artifacts. Hugging Face dataset access and official OAuth CLI authentication are complete. The pinned private dataset archive is complete and verified, preserving case-sensitive paths for extraction on Linux. Free model/judge access and adequate free evaluation compute are not configured; no valid PLE score exists.
 
 Run the official kit, generate unpacked `artifacts/` with `eval/run.py`, validate and regrade them, and commit the harness and matching artifacts together. The final write-up must contain the repository URL and its exact 40-character release SHA. No fabricated artifacts or synthetic test results will be presented as development-set evidence.
 

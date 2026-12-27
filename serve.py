@@ -193,6 +193,12 @@ class PhaseAgent(engine.Agent):
         base = super().output_limit()
         return base if self.request_ceiling is None else min(base, self.request_ceiling)
 
+    async def report(self, reply: engine.Reply) -> None:
+        # All metered attempts are reported by stream(), including attempts that
+        # complete() later rejects for a missing finish marker. Suppress the base
+        # record()/compact() report calls so successful attempts are counted once.
+        return None
+
     async def stream(self, messages, tool_choice, reserve, head=None):
         if self.budget.calls >= self.call_ceiling:
             raise BudgetStop("phase request limit")
@@ -204,6 +210,7 @@ class PhaseAgent(engine.Agent):
         reply = None
         try:
             reply = await super().stream(messages, tool_choice, reserve, head)
+            await super().report(reply)
             return reply
         finally:
             self.budget.settle(requested, None if reply is None else reply.usage)

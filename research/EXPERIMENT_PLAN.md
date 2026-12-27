@@ -1,30 +1,29 @@
-# Evaluation plan and spending ledger policy
+# Evaluation plan under a hard $0 spending limit
 
-Status: proposed experiments; **no development task has been run and no score is claimed**. The user authorized a maximum of **US$500 total** for model calls and cloud compute. Hugging Face access, the model endpoint, and billing are not yet configured. There is no API usage in this analysis tool.
+Status: proposed experiments; **no development task has been run and no valid PLE score exists**. The user's latest instruction is **US$0 total**, superseding the earlier $500 authorization. No paid model calls, judge calls, cloud compute, storage, billing activation, or other paid resources are authorized. No paid resources have been used by this work. Free local development and offline validation may continue.
 
-The official Kaggle page requires evaluation on all 29 development tasks with at least two models for its generalizability criterion. Prefer different model families. The current provisional primary model is Gemini 4 Neon; Claude Opus 5.5 is a candidate comparison model. Neither choice is validated by this entry's own measurements. Confirm each endpoint's availability and current prices before choosing the second model. Use the same harness settings, task revision, judge and machine for comparisons. Only one declared model is used by a submitted harness.
+Hugging Face dataset access is approved, and the user-approved official OAuth CLI login completed successfully. Local authentication is available. The canonical private archive `../private-data/ple-dev-a10b6d1b56534e2b029615b9df903e13d0a20ad7.tar.gz` is fully verified: 33,416 files, 955,890,946 uncompressed bytes, 29 tasks, and 166 unique LFS objects checked. Extract this case-preserving archive on a case-sensitive Linux host; do not use the raw Git checkout or original partial download as task directories. Free model/judge endpoints and adequate free evaluation compute are not configured. This analysis tool makes no model calls.
 
-## Spending stages
+The official Kaggle page requires evaluation on all 29 development tasks with at least two models for its generalizability criterion. Prefer different model families. Gemini 4 Neon remains the provisional submitted target; this is not a measured choice and does not establish free local access. Any comparison model and judge must have verified free access under the current limit, with the setup accurately disclosed. Use the same harness settings, task revision, judge and machine for comparisons. Only one declared model is used by a submitted harness.
 
-These are allocations, not cost predictions. Provider billing, including judge calls and compute, is the source of truth. The local evaluator's final-trial token totals can omit retry spend, so they cannot enforce the $500 cap alone.
+## Zero-cost work and conditions for live evaluation
 
-Pricing reconnaissance on 2026-12-27: [Google's general-purpose VM page](https://cloud.google.com/products/compute/pricing/general-purpose) lists an `e2-standard-8` configuration with 8 vCPUs and 32 GiB; this is a candidate size, not an accepted quote. [Model pricing](https://cloud.google.com/model-garden/pricing) varies by endpoint region and serving tier. It also states that the Gemini 3.8 Flash introductory rate ends on December 31, before this competition's deadline. Recheck the actual endpoint's rates on the run date; do not hard-code a search snippet or promotional price into the budget guard.
+The [current provider feasibility review](ZERO_COST_FEASIBILITY.md) identifies a conditional Codespaces/Groq pilot. Account eligibility, remaining quota, machine availability, request sizing, and the judge still require verification. No complete two-model evaluation is currently promised.
 
-| Stage | Maximum allocation | Evidence required before continuing |
-|---|---:|---|
-| Configuration and one-task smoke checks | $15 | Model and judge work; artifacts export; no secret leakage; billing meter reconciled |
-| Matched four-task pilot on two models | $35 | At least one numeric, one document/MCP, one design/model and one mixed-check task; actual cost and runtime measured |
-| Full 29 tasks on each of two models | $300 | Forecast below remaining budget with reserve; all tasks included, even weak ones |
-| Targeted ablations and repeated uncertain results | $30 | Only after both full-set evaluations; matched tasks, same model and judge |
-| Remote x86_64 compute and storage | $70 | Obtain current quote; stop/delete compute promptly after runs and preserve artifacts |
-| Contingency and final replay/validation | $50 | Recover failed grading from saved deliverables; reserve until final packaging |
-| **Total** | **$500** | Do not exceed without a new user limit |
+The previous $500 stage-allocation plan is superseded and provides no current spending authority. The current allocation for **every stage is $0**. Do not use paid endpoints or provision paid instances. A free-trial offer is insufficient unless all potential charges, including excess usage, storage and egress, are prevented. Model call/token governors and cloud budget alerts do not enforce zero billing.
 
-Keep a private spending ledger outside the submission repository with UTC date, provider, model, experiment label, actual billed USD, remaining stage allocation, cumulative spend, and billing source. Do not store keys or payment details in it. Reconcile after every pilot task and each batch. Set provider quotas or a pre-call spending guard where available; cloud budget alerts alone are not a hard cap. The controller's token limit is a guard against runaway calls, not a reliable dollar ceiling.
+| Stage | Current permitted work | Condition before advancing |
+|---|---|---|
+| Dataset preparation | Complete: canonical pinned archive and all LFS objects verified | Preserve gated data privately; extract on case-sensitive Linux before use |
+| Software preparation | Current code: 36 tests, official configuration validation and fresh 115 MiB build passed | Report software evidence separately from benchmark accuracy |
+| Model and compute access | Identify genuinely free model/judge access and adequate free compute | Verify zero-charge limits and compatibility; no paid setup |
+| Single-task pilot | Blocked until free access and adequate compute are available | Run one genuine task, retain all outcomes and verify resource use |
+| Two-model full development evaluation | Conditional; no promise of feasibility | Both free models, compatible free judge, sufficient free compute/time, all 29 tasks |
+| Ablations and final artifact replay | Conditional on remaining free capacity | Matched configurations and honest reporting of all measurements |
 
-The local machine has 8 GB physical RAM and Docker approximately 3.83 GiB with 8 CPUs. It cannot satisfy the official largest-task stack's 16.25 GB memory requirement. Use this Mac for code and lightweight smoke checks. The full evaluation needs an x86_64 VM with at least 24 GB, preferably 32 GB RAM, at least 6 vCPUs, and enough disk for images, task files, artifacts and logs (budget at least 80 GB). Run the kit **on the VM with that VM's local Docker daemon**; a remote `DOCKER_HOST` from the Mac is rejected by the kit. No cloud instance has been purchased. Verify current instance, storage, egress and tax prices before provisioning; the $70 allocation is a cap, not a promise that any provider or worst-case runtime will fit. Two models across 29 tasks can consume up to 348 task-hours at six hours each, before grading/setup. Use measured pilot runtimes to check both cost and deadline feasibility.
+The local machine has 8 GB physical RAM and Docker approximately 3.83 GiB with 8 CPUs. The official documented smallest task-plus-serving stack is about 8.25 GB; the largest is 16.25 GB. No documented real task safely fits the current Docker allocation. Use this Mac for code and lightweight synthetic checks. The full evaluation needs adequate free x86_64 compute with at least 6 vCPUs, preferably 24–32 GB RAM, and sufficient disk (allow at least 80 GB for images, data and logs). Run the kit **on that machine with its local Docker daemon**; a remote `DOCKER_HOST` from the Mac is rejected. No such free machine is currently available. Do not lower task resource declarations to force a run.
 
-Before launching 58 full-set task runs, use pilot spend per family and representative worst-case context growth to estimate the full cost, including judge calls and compute. Pilot outputs are reused only if they were generated with the exact frozen full-run configuration and artifact integrity remains valid. If the projected two-model evaluation will not fit, first reduce unnecessary calls/context, rerun the pilot, and choose a less costly permitted comparison model if necessary. Do not quietly omit tasks, invent results, or exceed $500.
+Two models across 29 tasks can consume up to 348 task-hours at six hours each, before grading/setup. The harness's provisional shorter wall-clock ceiling may reduce runtime but has not been calibrated for engineering quality. Free compute quotas and endpoint limits must be sufficient. If they are not, retain the tested software and clearly report the unmet evaluation requirement rather than invent results or spend money. Pilot outputs are reusable only when generated by the exact frozen full-run configuration with valid artifact integrity.
 
 ## Comparisons and failure analysis
 
@@ -33,13 +32,13 @@ Before launching 58 full-set task runs, use pilot spend per family and represent
 3. Freeze the best justified configuration before the full 29-task runs. Do not select best outputs across trials. The official exporter must produce the submitted artifacts for the frozen harness. Keep experiments and final runs separate.
 4. Reserve a matched subset of dev tasks for confirmation after choosing settings. Report that all dev tasks are public and development-tuned; these results are not a hidden-test generalization estimate.
 5. After both full runs, inspect low-scoring outputs and grade diagnostics. Manually assign supported categories: missing deliverable, invalid format, numerical error, unit error, infeasible design, misread source, incomplete requested work, tool failure, timeout or unknown. Record evidence privately by task and run; publish concise findings. An unmeasured task is an evaluation coverage gap, not proof of engineering failure.
-6. Repeat ambiguous judge-dependent cases under identical settings if budget remains. Report all attempts and variance; never present the best stochastic outcome as the mean. Regrade saved artifacts when only the judge failed, instead of paying for a new harness run.
+6. Repeat ambiguous judge-dependent cases under identical settings only if verified free capacity remains. Report all attempts and variance; never present the best stochastic outcome as the mean. Regrade saved artifacts when only the judge failed, using the verified free judge.
 
 Primary comparisons: full-set mean over 29 with missing measurements contributing zero and clearly marked; measured-only mean with coverage; per-task paired differences; input/output/cache tokens; runtime. Dollar figures need applicable verified prices or actual bills. Use score-vs-token and score-vs-runtime plots if pricing is unknown. Do not infer a Pareto frontier from unmatched subsets or a single run.
 
 ## Reproducible commands
 
-From the official `ple-official` directory, once access is configured:
+From the official `ple-official` directory, only after verified free model/judge access and adequate free compute are configured (configuration validation itself is local):
 
 ```sh
 uv run python -m kit validate ../ple-entry
@@ -85,7 +84,7 @@ Optional `--failures failures.json` format:
 
 That example is syntax only, **not a finding about this entry**. Use only supported, manually observed findings. Allowed categories are defined in `research/analyze.py`; tags may overlap. Original diagnostics and context stay out of this report.
 
-Final artifact checks, after official evaluation and commit:
+Final artifact checks, after genuine evaluation and commit, using only the verified free model/judge infrastructure:
 
 ```sh
 uv run python -m kit artifacts ../ple-entry
