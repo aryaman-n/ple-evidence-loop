@@ -366,12 +366,89 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_verifier_blocks_direct_write_and_unannotated_mcp(self):
         reviewer = agent("verify")
-        for name, args in (("write_file", {}), ("edit_file", {}),
+        reviewer.session.parent.exec = AsyncMock()
+        for name, args in (("bash", {"command": "touch forbidden"}),
+                           ("write_file", {}), ("edit_file", {}),
                            ("mcp_call", {"tool": "save_document"}),
                            ("save_document", {})):
             result = await reviewer.run_tool(name, args)
             self.assertTrue(result.startswith("error:"))
         reviewer.session.parent.write_file.assert_not_called()
+        reviewer.session.parent.exec.assert_not_called()
+        # A malformed/provider-supplied alias cannot re-enable a reserved tool.
+        reviewer.mcp["bash"] = (AsyncMock(), {"name": "bash", "annotations": {"readOnlyHint": True}})
+        self.assertTrue((await reviewer.run_tool("mcp_call", {"tool": "bash"})).startswith("error:"))
+
+    async def test_reviewer_fixed_inspection_counts_evidence_without_spending_model_calls(self):
+        reviewer = agent("verify")
+        reviewer.session.parent.exec = AsyncMock(return_value={
+            "exit_code": 0, "output": json.dumps({"status": "ok", "kind": "file", "bytes": 0}),
+            "timed_out": False})
+        result = await reviewer.run_tool("inspect_file", {"path": "report.md"})
+        self.assertEqual(json.loads(result)["bytes"], 0)
+        self.assertEqual(reviewer.observations, 1)
+        self.assertEqual(reviewer.budget.calls, 0)
+        result = await reviewer.run_tool("calculate", {"expression": "12 * 3 / 2"})
+        self.assertEqual(json.loads(result)["result"], 18)
+        self.assertEqual(reviewer.observations, 1)  # Arithmetic is not file inspection.
+        reviewer.session.parent.exec.reset_mock()
+        result = await reviewer.run_tool("inspect_file", {"path": "report.md", "command": "touch forbidden"})
+        self.assertTrue(result.startswith("error:"))
+        reviewer.session.parent.exec.assert_not_called()
+        reviewer.session.parent.exec.return_value["output"] = json.dumps({"status": "unsupported", "verified": False})
+        await reviewer.run_tool("inspect_file", {"path": "report.pdf", "action": "text"})
+        self.assertEqual(reviewer.observations, 1)
+
+    async def test_reviewer_tools_reserve_slots_before_mcp_selection(self):
+        for count in (124, 125):
+            with self.subTest(read_only_mcp_tools=count):
+                reviewer = agent("verify")
+                reviewer.session.parent.mcp_servers = [{"name": "apps", "url": "http://test/mcp"}]
+                class Server:
+                    def __init__(self, session, spec):
+                        self.name = "apps"
+                        self.tools = [{"name": f"read_{i}", "inputSchema": {"type": "object"},
+                                       "annotations": {"readOnlyHint": True}} for i in range(count)]
+                    async def start(self):
+                        return None
+                with patch.object(engine, "MCPServer", Server), \
+                     patch.object(engine, "DIRECT_MCP_CHARS", 1000000), \
+                     patch.object(engine, "MCP_CATALOG_ONLY", False):
+                    await reviewer.connect_mcp()
+                names = {t["function"]["name"] for t in reviewer.tools}
+                self.assertLessEqual(len(names), engine.MAX_TOOLS)
+                self.assertTrue({"inspect_file", "calculate", "read_file", "view_image"} <= names)
+                self.assertFalse({"bash", "write_file", "edit_file"} & names)
+                self.assertEqual("mcp_find" in names, count == 125)
+
+    async def test_reviewer_prompt_replaces_generic_writer_capabilities_only(self):
+        reviewer = agent("verify")
+        await reviewer.connect_mcp()
+        reviewer.messages = [{"role": "system", "content": "Generic writer instructions"},
+                             {"role": "user", "content": "Original requirements"},
+                             {"role": "assistant", "content": "Evidence", "extra_content": {"opaque": "signed"}}]
+        tail = list(reviewer.messages[1:])
+        with patch.object(engine.Agent, "complete", new=AsyncMock(return_value=engine.Reply())):
+            await reviewer.complete()
+        self.assertIn("Shell, write", reviewer.messages[0]["content"])
+        self.assertIn("tools are unavailable", reviewer.messages[0]["content"])
+        self.assertNotIn("Generic writer", reviewer.messages[0]["content"])
+        self.assertEqual(reviewer.messages[1:], tail)
+
+    async def test_reviewer_prompt_retains_authorized_source_boundary(self):
+        for contract in (True, False):
+            with self.subTest(contract=contract):
+                reviewer = agent("verify", serve.Settings(contract=contract))
+                await reviewer.connect_mcp()
+                reviewer.messages = [{"role": "system", "content": "Generic writer instructions"},
+                                     {"role": "user", "content": "Original requirements"}]
+                with patch.object(engine.Agent, "complete", new=AsyncMock(return_value=engine.Reply())):
+                    await reviewer.complete()
+                system = reviewer.messages[0]["content"]
+                self.assertIn("Use only the task and authorized project files.", system)
+                self.assertIn("Do not search for hidden graders,\nevaluation answers or benchmark artifacts.", system)
+                self.assertNotIn("Generic writer instructions", system)
+                self.assertNotIn("Write each deliverable", system)
 
     async def test_stream_failures_consume_output_reservation(self):
         worker = agent(settings=serve.Settings(max_calls=1))

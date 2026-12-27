@@ -376,6 +376,31 @@ class ProtocolIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(ws.sent[-1]["final_message"], MANIFEST)
         self.assertNotIn("Reviewer-only", ws.sent[-1]["final_message"])
 
+    async def test_reviewer_model_shell_call_is_rejected_without_protocol_execution(self):
+        ws = EvaluatorSocket()
+        fail = json.dumps({"status": "INCOMPLETE", "checks": [], "issues": ["Unsupported check"]})
+        model = ModelTransport([
+            turn("write_file", {"path": "report.md", "content": REPORT}),
+            turn("read_file", {"path": "report.md"}),
+            turn(text=MANIFEST),
+            turn("bash", {"command": "printf changed > report.md"}),
+            turn("read_file", {"path": "report.md"}),
+            turn(text=fail),
+        ])
+        settings = serve.Settings(verify=True, images=False, max_fix_rounds=0)
+        await self.run_session(ws, model, settings=settings)
+        self.assertEqual(ws.files["/app/report.md"], REPORT.encode())
+        self.assertFalse(any(m["type"] == "exec" for m in ws.sent))
+        reviewer_tools = {t["function"]["name"] for t in model.requests[3]["tools"]}
+        self.assertFalse({"bash", "write_file", "edit_file"} & reviewer_tools)
+        self.assertIn("inspect_file", reviewer_tools)
+        rejected = [m for m in model.requests[4]["messages"] if m.get("role") == "tool"
+                    and m.get("tool_call_id") == "call-bash"]
+        self.assertEqual(len(rejected), 1)
+        self.assertIn("disabled", rejected[0]["content"])
+        self.assertEqual(len(model.requests), 6)
+        self.assertTrue(ws.sent[-1]["final_message"].startswith(MANIFEST))
+
     async def test_cancelled_repair_progress_and_partial_text_preserve_completed_manifest(self):
         ws = EvaluatorSocket()
         fail = json.dumps({"status": "FAIL", "checks": [], "issues": ["Check units"]})

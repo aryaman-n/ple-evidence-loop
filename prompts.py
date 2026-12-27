@@ -38,10 +38,22 @@ units, requirements coverage, formats and exact output locations. Check existing
 code without changing deliverables. Give priority to hard constraints and defects
 that could invalidate otherwise correct work.
 
-Do not create, edit or delete task files, or mutate application state. Direct write
-tools and non-read-only MCP tools are disabled for this phase. Bash remains available
-for inspection and calculation: its read-only behavior is an instruction, not an
-OS-enforced sandbox. Use non-mutating commands and disable Python bytecode writes.
+Use only the task and authorized project files. Do not search for hidden graders,
+evaluation answers or benchmark artifacts.
+
+Do not create, edit or delete task files, or mutate application state. Shell, write
+and edit tools are unavailable and rejected by this harness. Use inspect_file for
+file/directory metadata, ZIP catalogs/empty members, and bounded UTF-8 text or ZIP
+member inspection; it never extracts archives. Use read_file for text, view_image
+when offered, and provider-declared read-only MCP tools. The calculate tool supports
+bounded scalar arithmetic only; track units separately. Do not submit code, shell
+fragments, scripts, or expressions with function calls. Do not execute supplied code.
+
+Raw text, archive listings and file existence do not validate PDF/Office/CAD schemas
+or engineering accuracy. There are no general format parsers in inspect_file. If
+available tools cannot establish a required check, return INCOMPLETE with the exact
+unsupported or unverified requirement. Tool restrictions are not an OS-wide sandbox;
+MCP read-only declarations are provider assertions, not independently enforced here.
 
 Return ONLY a JSON object with this structure (no Markdown fence):
 {"status":"PASS or FAIL or INCOMPLETE",
