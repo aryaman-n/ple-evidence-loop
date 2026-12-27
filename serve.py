@@ -93,6 +93,13 @@ SAFE_API_ERROR_CLASSES = {
 SAFE_API_ERROR_CLASSES.update({engine.StreamBadRequest: "StreamBadRequest",
                                engine.StreamCut: "StreamCut"})
 
+TOOL_USE_RECOVERY_NOTE = (
+    "The previous request could not produce a valid tool call. When tools are "
+    "permitted, try one small call using an exactly offered tool name and schema. "
+    "Inspect inputs first. Avoid large scripts; when writing is allowed, write "
+    "in small chunks. Keep all task requirements and this phase's tool restrictions."
+)
+
 
 def safe_api_diagnostic(exc: engine.openai.OpenAIError) -> dict[str, Any]:
     """Classify an SDK error without rendering its message, body or headers."""
@@ -222,6 +229,7 @@ class PhaseAgent(engine.Agent):
         self.active_images: list[dict[str, Any]] = []
         self._in_compaction = False
         self._review_system: str | None = None
+        self._tool_use_recovery_used = False
 
     async def connect_mcp(self) -> str:
         if self.role == "verify":
@@ -278,7 +286,29 @@ class PhaseAgent(engine.Agent):
         self.active_images = self.pending_images
         self.pending_images = []
         self.messages.extend(self.active_images)
-        reply = await super().complete(tool_choice, reserve, head)
+        try:
+            reply = await super().complete(tool_choice, reserve, head)
+        except engine.openai.OpenAIError as exc:
+            diagnostic = safe_api_diagnostic(exc)
+            if (self._tool_use_recovery_used
+                    or diagnostic["error_code"] != "tool_use_failed"
+                    or diagnostic["http_status"] in {401, 403, 429}
+                    or diagnostic["exception_class"] in {
+                        "AuthenticationError", "PermissionDeniedError", "RateLimitError"}):
+                raise
+            self._tool_use_recovery_used = True
+            # The failed stream never enters valid history. Retain signed items,
+            # matched tool results and attached images; add no provider content.
+            self.messages.append({"role": "user", "content": TOOL_USE_RECOVERY_NOTE})
+            await self.session.parent.log(json.dumps({
+                "event": "tool_use_recovery_requested",
+                "role": self.role if self.role in {"work", "verify", "repair"} else "unknown",
+                "error_code": "tool_use_failed", "recovery_count": 1,
+                "calls_used": self.budget.calls,
+            }))
+            # Use the ordinary engine and governor, including capacity, output,
+            # size, time and pacing checks. Do not recurse through image cleanup.
+            reply = await super().complete(tool_choice, reserve, head)
         if not reply.calls and reply.finish == "stop":
             self.session.record_completed(engine.visible((head or "") + reply.text))
         return reply

@@ -241,12 +241,17 @@ class ProtocolIntegrationTests(unittest.IsolatedAsyncioTestCase):
                                  verify=False, images=False)):
                             await asyncio.wait_for(taskbridge._session(ws, serve.solve), 5)
                         await asyncio.sleep(0)
-                self.assertEqual(len(requests), 1)  # Diagnostics add no retries.
+                recoveries = int(code == "tool_use_failed")
+                self.assertEqual(len(requests), 1 + recoveries)
                 diagnostics = [json.loads(m["text"]) for m in ws.sent
                                if m["type"] == "log" and m.get("text", "").startswith("{")]
-                self.assertEqual(diagnostics, [{"event": "model_api_error",
+                expected = ([{"event": "tool_use_recovery_requested", "role": "work",
+                              "error_code": "tool_use_failed", "recovery_count": 1,
+                              "calls_used": 1}] if recoveries else [])
+                expected += [{"event": "model_api_error",
                                  "exception_class": "StreamBadRequest", "http_status": None,
-                                 "error_code": expected_code}])
+                                 "error_code": expected_code}]
+                self.assertEqual(diagnostics, expected)
                 self.assertNotIn(secret, json.dumps(ws.sent))
                 self.assertNotIn("failed_generation", json.dumps(ws.sent))
                 self.assertIn("model API failure", ws.sent[-1]["final_message"])
