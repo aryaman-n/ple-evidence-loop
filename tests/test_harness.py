@@ -97,6 +97,77 @@ class VerdictTests(unittest.TestCase):
         self.assertFalse(serve.review_passed(json.dumps(parsed), 1))
 
 
+class AllocationTests(unittest.IsolatedAsyncioTestCase):
+    async def run_to_phase_limits(self, max_calls, max_fix_rounds=1):
+        """Consume real shared reservations while replacing model work with results."""
+        settings = serve.Settings(max_calls=max_calls, max_fix_rounds=max_fix_rounds)
+        parent = Session()
+        phases = []
+        reviews = 0
+        shared = None
+
+        async def run(current):
+            nonlocal reviews, shared
+            shared = current.budget
+            allowance = current.call_ceiling - shared.calls
+            phases.append({"role": current.role, "calls": allowance,
+                           "outputs": current.output_ceiling_total - shared.output_charged,
+                           "remaining_outputs": settings.max_output_tokens - shared.output_charged})
+            for _ in range(allowance):
+                reserved = shared.reserve(engine.MIN_OUTPUT)
+                shared.settle(reserved, types.SimpleNamespace(completion_tokens=15, prompt_tokens=40))
+            if current.role == "verify":
+                reviews += 1
+                current.observations = 1 if allowance >= 2 else 0
+                return FAIL if reviews == 1 else PASS
+            return "repaired manifest" if current.role == "repair" else "initial manifest"
+
+        with patch.object(serve.PhaseAgent, "run", run), \
+             patch.object(serve.Settings, "from_env", return_value=settings):
+            final = await serve.solve(parent)
+        self.assertLessEqual(shared.calls, max_calls)
+        return final, parent, phases, shared
+
+    async def test_24_call_boundary_preserves_inspection_and_verdict_after_repair(self):
+        final, parent, phases, budget = await self.run_to_phase_limits(24)
+        self.assertEqual([(p["role"], p["calls"]) for p in phases],
+                         [("work", 15), ("verify", 4), ("repair", 2), ("verify", 3)])
+        self.assertEqual(budget.calls, 24)
+        self.assertEqual(phases[-1]["outputs"], phases[-1]["remaining_outputs"])
+        self.assertTrue(final.startswith("repaired manifest"))
+        self.assertTrue(final.endswith("verification: passed."))
+        self.assertEqual(parent.final_message, "repaired manifest")
+        with self.assertRaises(serve.BudgetStop):
+            budget.reserve(engine.MIN_OUTPUT)
+
+    async def test_minimum_repair_chain_leaves_two_requests_for_final_review(self):
+        final, _, phases, budget = await self.run_to_phase_limits(13)
+        self.assertEqual([(p["role"], p["calls"]) for p in phases],
+                         [("work", 8), ("verify", 2), ("repair", 1), ("verify", 2)])
+        self.assertEqual(budget.calls, 13)
+        self.assertTrue(final.endswith("verification: passed."))
+
+    async def test_short_budgets_skip_repair_without_recheck_capacity(self):
+        for limit, expected in ((6, [("work", 3), ("verify", 3)]),
+                                (4, [("work", 2), ("verify", 2)]),
+                                (2, [("work", 1)])):
+            with self.subTest(limit=limit):
+                final, parent, phases, _ = await self.run_to_phase_limits(limit)
+                self.assertEqual([(p["role"], p["calls"]) for p in phases], expected)
+                self.assertTrue(final.startswith("initial manifest"))
+                self.assertNotIn("verification: passed", final)
+                self.assertEqual(parent.final_message, "initial manifest")
+                self.assertTrue(all(p["calls"] >= 2 for p in phases if p["role"] == "verify"))
+
+    async def test_review_without_repairs_receives_all_remaining_requests(self):
+        final, _, phases, budget = await self.run_to_phase_limits(24, max_fix_rounds=0)
+        self.assertEqual([(p["role"], p["calls"]) for p in phases],
+                         [("work", 15), ("verify", 9)])
+        self.assertEqual(budget.calls, 24)
+        self.assertEqual(phases[-1]["outputs"], phases[-1]["remaining_outputs"])
+        self.assertTrue(final.endswith("verification: incomplete or defects remain."))
+
+
 class RuntimeTests(unittest.IsolatedAsyncioTestCase):
     @staticmethod
     def api_failure(code):

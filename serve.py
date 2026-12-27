@@ -46,6 +46,7 @@ class Settings:
     images: bool = True
     request_max_bytes: int = 0
     min_request_interval_sec: float = 0
+    request_budget_hints: bool = False
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -66,6 +67,7 @@ class Settings:
             images=os.getenv("PLE_IMAGES", "1") == "1",
             request_max_bytes=request_bytes,
             min_request_interval_sec=nonnegative_env("PLE_MIN_REQUEST_INTERVAL_SEC"),
+            request_budget_hints=os.getenv("PLE_REQUEST_BUDGET_HINTS", "0") == "1",
         )
 
 
@@ -294,6 +296,26 @@ class PhaseAgent(engine.Agent):
         phase_remaining = self.output_ceiling_total - self.budget.output_charged
         if phase_remaining < engine.MIN_OUTPUT:
             raise BudgetStop("phase output-token limit")
+        if (self.settings.request_budget_hints and self.role in ("work", "repair")
+                and not self._in_compaction and tool_choice != "none"):
+            hint = (
+                f"Harness budget: at most {remaining_calls} model request attempts remain "
+                "in this phase, including this request. Retries and context compaction "
+                "consume this allowance. Time and token limits may stop work sooner. "
+                "Save requested deliverables early at their required paths and reopen "
+                "them using appropriate tools. All original task requirements remain "
+                "in force; report unfinished or unchecked work honestly."
+            )
+            if remaining_calls <= 3:
+                hint += (
+                    " Prioritize saving and reopening required deliverables, then provide "
+                    "their paths and checks. Inspecting a tool result requires another "
+                    "model request. Tools requested in the final attempt can execute, "
+                    "but no further model response is guaranteed."
+                )
+            # Refresh for every attempt without retaining stale notices or inserting
+            # anything between a tool call and its results. Measure this same payload.
+            messages = [*messages, {"role": "user", "content": hint}]
         if self.settings.request_max_bytes:
             size = self.request_size_bytes(messages, tool_choice)
             if size > self.settings.request_max_bytes:
@@ -419,21 +441,27 @@ async def solve(session: taskbridge.Session) -> str:
     review_state = "disabled" if not settings.verify else "not completed"
     if settings.verify:
         for attempt in range(settings.max_fix_rounds + 1):
-            if left() < 20 or budget.calls >= settings.max_calls:
+            remaining_calls = settings.max_calls - budget.calls
+            # A fresh reviewer needs a tool-inspection request and a verdict
+            # request. A repair/recheck cycle additionally needs at least three.
+            if left() < 20 or remaining_calls < 2:
                 break
+            last_review = attempt >= settings.max_fix_rounds or remaining_calls < 5
+            remaining_output = settings.max_output_tokens - budget.output_charged
             review, reviewer = await phase(
                 "verify",
                 session.instruction + "\n\nUnverified delivery manifest:\n" + summary,
-                0.45 if attempt < settings.max_fix_rounds else 1.0,
-                max(1, (settings.max_calls - budget.calls) // 2),
-                max(1, (settings.max_output_tokens - budget.output_charged) // 2),
+                1.0 if last_review else 0.45,
+                remaining_calls if last_review else remaining_calls // 2,
+                remaining_output if last_review else remaining_output // 2,
             )
             verified = reviewer.stop_reason == "complete" and review_passed(review, reviewer.observations)
             if verified:
                 review_state = "passed"
                 break
             review_state = "incomplete or defects remain"
-            if attempt >= settings.max_fix_rounds or left() < 20:
+            remaining_calls = settings.max_calls - budget.calls
+            if last_review or left() < 20 or remaining_calls < 3:
                 break
             if not review.strip():
                 review = "Review returned no usable verdict. Independently reopen outputs and verify every task requirement; report any unverified parts."
@@ -441,7 +469,7 @@ async def solve(session: taskbridge.Session) -> str:
                 "repair", session.instruction + "\n\nCurrent manifest:\n" + summary
                 + "\n\nIndependent reviewer findings:\n" + review,
                 0.60,
-                max(1, (settings.max_calls - budget.calls) // 2),
+                min(remaining_calls // 2, remaining_calls - 2),
                 max(1, (settings.max_output_tokens - budget.output_charged) // 2),
             )
             if repair_agent.stop_reason == "complete" and repair.strip():

@@ -38,3 +38,13 @@ separately before scheduling another task.
 Default behavior is preserved when `PLE_REQUEST_MAX_BYTES=0`,
 `PLE_MIN_REQUEST_INTERVAL_SEC=0`, `TOOL_RESULT_CHARS=30000` and
 `MCP_CATALOG_ONLY=0`. The first two controls are disabled by default.
+
+`PLE_REQUEST_BUDGET_HINTS=1` enables a separate, unmeasured ablation (default `0`).
+Each ordinary worker or repair request receives the remaining phase/global request
+allowance, including that attempt and accounting for retries and compaction. At
+three or fewer attempts, it adds guidance to save and reopen required deliverables
+before reporting their paths and checks. Notices are temporary, count toward the
+request-size guard, and leave stored history, reviewer requests, compaction requests
+and forced summaries unchanged. This guidance does not reserve a final response or
+guarantee completion; no score improvement has been established. The example profile
+does not enable it.

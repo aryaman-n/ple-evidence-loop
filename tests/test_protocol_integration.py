@@ -139,7 +139,7 @@ class ModelTransport:
 
 
 class ProtocolIntegrationTests(unittest.IsolatedAsyncioTestCase):
-    async def assert_sdk_reasoning_roundtrip(self, field):
+    async def assert_sdk_reasoning_roundtrip(self, field, *, budget_hints=False):
         """Use the real SDK JSON serializer/SSE parser with an in-memory server."""
         http = _base_client.httpx2
         ws = EvaluatorSocket()
@@ -176,10 +176,19 @@ class ProtocolIntegrationTests(unittest.IsolatedAsyncioTestCase):
             async with engine.openai.AsyncOpenAI(api_key="offline-test-key", base_url="https://example.invalid/v1",
                                                 max_retries=0, http_client=transport) as client:
                 with patch.object(engine, "client", client), \
-                     patch.object(serve.Settings, "from_env", return_value=serve.Settings(verify=False, images=False)):
+                     patch.object(serve.Settings, "from_env", return_value=serve.Settings(
+                         verify=False, images=False, request_budget_hints=budget_hints)):
                     await asyncio.wait_for(taskbridge._session(ws, serve.solve), 5)
                 await asyncio.sleep(0)
         self.assertEqual(len(captured), 2)
+        if budget_hints:
+            for index, request in enumerate(captured):
+                self.assertEqual(request["messages"][1]["content"], TASK["instruction"])
+                self.assertIn(f"at most {96 - index} model request attempts",
+                              request["messages"][-1]["content"])
+                self.assertEqual(sum(m.get("content", "").startswith("Harness budget:")
+                                     for m in request["messages"] if isinstance(m.get("content"), str)), 1)
+            self.assertEqual(captured[1]["messages"][-2]["role"], "tool")
         self.assertIn("Saved /app/report.md.", ws.sent[-1]["final_message"])
         message = next(m for m in captured[1]["messages"] if m.get("tool_calls"))
         self.assertEqual(message[field], "synthetic-a-b")
@@ -200,6 +209,9 @@ class ProtocolIntegrationTests(unittest.IsolatedAsyncioTestCase):
     async def test_sdk_roundtrip_preserves_reasoning_content_and_signed_extensions(self):
         self.assertEqual(engine.Reply().reasoning_field, "reasoning_content")
         await self.assert_sdk_reasoning_roundtrip("reasoning_content")
+
+    async def test_sdk_budget_hint_follows_tool_result_and_preserves_signed_extensions(self):
+        await self.assert_sdk_reasoning_roundtrip("reasoning", budget_hints=True)
 
     async def run_session(self, ws, transport, handler=serve.solve, *, verify=False, settings=None):
         settings = settings or serve.Settings(verify=verify, images=False)
