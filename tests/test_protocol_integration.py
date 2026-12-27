@@ -213,6 +213,44 @@ class ProtocolIntegrationTests(unittest.IsolatedAsyncioTestCase):
     async def test_sdk_budget_hint_follows_tool_result_and_preserves_signed_extensions(self):
         await self.assert_sdk_reasoning_roundtrip("reasoning", budget_hints=True)
 
+    async def test_sdk_stream_error_cause_logs_only_allowlisted_metadata(self):
+        """Exercise the real SDK's SSE APIError and engine wrapper without network."""
+        http = _base_client.httpx2
+        secret = "SENSITIVE_KEY_AND_PRIVATE_TASK_SENTINEL"
+        for code, expected_code in (("tool_use_failed", "tool_use_failed"),
+                                    (secret, "unclassified")):
+            with self.subTest(known_code=code == "tool_use_failed"):
+                ws = EvaluatorSocket()
+                requests = []
+
+                def handle(request):
+                    requests.append(request)
+                    error = {"error": {"type": "invalid_request_error", "code": code,
+                                       "message": secret, "param": secret,
+                                       "failed_generation": secret}}
+                    body = "data: " + json.dumps(error) + "\n\ndata: [DONE]\n\n"
+                    return http.Response(200, content=body.encode(), headers={
+                        "content-type": "text/event-stream", "x-private": secret})
+
+                async with http.AsyncClient(transport=http.MockTransport(handle)) as transport:
+                    async with engine.openai.AsyncOpenAI(
+                            api_key=secret, base_url="https://example.invalid/v1",
+                            max_retries=0, http_client=transport) as client:
+                        with patch.object(engine, "client", client), \
+                             patch.object(serve.Settings, "from_env", return_value=serve.Settings(
+                                 verify=False, images=False)):
+                            await asyncio.wait_for(taskbridge._session(ws, serve.solve), 5)
+                        await asyncio.sleep(0)
+                self.assertEqual(len(requests), 1)  # Diagnostics add no retries.
+                diagnostics = [json.loads(m["text"]) for m in ws.sent
+                               if m["type"] == "log" and m.get("text", "").startswith("{")]
+                self.assertEqual(diagnostics, [{"event": "model_api_error",
+                                 "exception_class": "StreamBadRequest", "http_status": None,
+                                 "error_code": expected_code}])
+                self.assertNotIn(secret, json.dumps(ws.sent))
+                self.assertNotIn("failed_generation", json.dumps(ws.sent))
+                self.assertIn("model API failure", ws.sent[-1]["final_message"])
+
     async def run_session(self, ws, transport, handler=serve.solve, *, verify=False, settings=None):
         settings = settings or serve.Settings(verify=verify, images=False)
         with patch.object(engine.client.chat.completions, "create", transport.create), \

@@ -97,6 +97,14 @@ def safe_api_diagnostic(exc: engine.openai.OpenAIError) -> dict[str, Any]:
     """Classify an SDK error without rendering its message, body or headers."""
     status = getattr(exc, "status_code", None)
     code = getattr(exc, "code", None)
+    cause = exc.__cause__
+    if type(cause) in SAFE_API_ERROR_CLASSES and isinstance(cause, engine.openai.APIError):
+        # StreamBadRequest can wrap a typed SDK error. Consult only its immediate
+        # known cause, and never replace metadata already present on the outer error.
+        if status is None:
+            status = getattr(cause, "status_code", None)
+        if code is None:
+            code = getattr(cause, "code", None)
     return {
         "event": "model_api_error",
         "exception_class": SAFE_API_ERROR_CLASSES.get(type(exc), "OpenAIError"),

@@ -216,6 +216,59 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(safe["http_status"])
         self.assertNotIn("SENSITIVE", json.dumps(safe))
 
+    async def test_wrapped_sdk_cause_supplies_safe_metadata_without_disclosing_body(self):
+        worker = agent()
+        error = engine.StreamBadRequest("SENSITIVE_WRAPPER_MESSAGE")
+        error.__cause__ = self.api_failure("tool_use_failed")
+        with patch.object(engine.Agent, "run", new=AsyncMock(side_effect=error)):
+            result = await worker.run()
+        logged = worker.session.parent.log.call_args.args[0]
+        self.assertEqual(json.loads(logged), {"event": "model_api_error",
+                         "exception_class": "StreamBadRequest", "http_status": 400,
+                         "error_code": "tool_use_failed"})
+        self.assertEqual(worker.stop_reason, "model API failure")
+        self.assertNotIn("SENSITIVE", logged + result)
+        self.assertNotIn("failed_generation", logged)
+
+    def test_cause_fallback_keeps_outer_metadata_precedence(self):
+        for status, code, expected_status, expected_code in (
+                (429, "rate_limit_exceeded", 429, "rate_limit_exceeded"),
+                (429, None, 429, "tool_use_failed"),
+                (None, "rate_limit_exceeded", 400, "rate_limit_exceeded"),
+                ("SENSITIVE_STATUS", "SENSITIVE_CODE", None, "unclassified")):
+            with self.subTest(status=status, code=code):
+                error = engine.StreamBadRequest("SENSITIVE_WRAPPER_MESSAGE")
+                error.status_code, error.code = status, code
+                error.__cause__ = self.api_failure("tool_use_failed")
+                safe = serve.safe_api_diagnostic(error)
+                self.assertEqual(safe["exception_class"], "StreamBadRequest")
+                self.assertEqual(safe["http_status"], expected_status)
+                self.assertEqual(safe["error_code"], expected_code)
+                self.assertNotIn("SENSITIVE", json.dumps(safe))
+
+    def test_cause_fallback_rejects_unknown_types_metadata_and_deeper_causes(self):
+        http = _base_client.httpx2
+        known = self.api_failure("tool_use_failed")
+        wrong_type = ValueError("SENSITIVE_CAUSE")
+        wrong_type.status_code, wrong_type.code = 400, "tool_use_failed"
+        unknown_type = type("SENSITIVE_API_SUBCLASS", (engine.openai.APIError,), {})
+        unknown = unknown_type("SENSITIVE_CAUSE", http.Request("POST", "https://example.invalid"),
+                               body={"code": "tool_use_failed"})
+        unknown.status_code = 400
+        nested = engine.openai.APIError("SENSITIVE_CAUSE", http.Request("POST", "https://example.invalid"),
+                                        body=None)
+        nested.__cause__ = known
+        invalid = self.api_failure("SENSITIVE_UNKNOWN_CODE")
+        invalid.status_code = "SENSITIVE_STATUS"
+        for cause in (wrong_type, unknown, nested, invalid, None):
+            error = engine.StreamBadRequest("SENSITIVE_WRAPPER_MESSAGE")
+            error.__cause__ = cause
+            error.__context__ = known  # Implicit context is never consulted.
+            safe = serve.safe_api_diagnostic(error)
+            self.assertIsNone(safe["http_status"])
+            self.assertEqual(safe["error_code"], "unclassified")
+            self.assertNotIn("SENSITIVE", json.dumps(safe))
+
     @staticmethod
     def compaction_history(turns=8, result_chars=20):
         messages = [{"role": "system", "content": "Synthetic instructions"},
