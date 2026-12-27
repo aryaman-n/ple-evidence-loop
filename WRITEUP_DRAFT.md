@@ -2,7 +2,7 @@
 
 **Working draft — not ready for submission.** The current implementation passes 42 offline software tests, official configuration validation, and a fresh official Docker build. No PLE development task has been run, so its engineering accuracy and score–cost benefit remain unmeasured. The required experimental results must be added before submission.
 
-**Evaluated submission commit:** pending. **Original implementation checkpoint:** `9d2c06c47ef1f7b456cde180dc588aba41df57ef`. **Project link:** pending published repository. The checkpoint contains software and tests, not development-set artifacts; subsequent fixes are recorded in the repository history.
+**Evaluated submission commit:** pending. **Original implementation checkpoint:** `9d2c06c47ef1f7b456cde180dc588aba41df57ef`. **Project link:** [aryaman-n/ple-evidence-loop](https://github.com/aryaman-n/ple-evidence-loop) (private source checkpoint backed up; evaluated release and reviewer/public access pending). The checkpoint contains software and tests, not development-set artifacts; subsequent fixes are recorded in the repository history.
 
 ## Approach and architecture
 
@@ -59,7 +59,7 @@ The current development spending limit is **$0 total**, superseding the earlier 
 | Development tasks evaluated | 0 of 29; no benchmark mean available |
 | Two-model comparison and score–cost/failure figures | Not available |
 
-The tests exercise control flow, protocol framing, streamed tool calls, usage accounting, cancellation, review/repair behavior, and analysis calculations. They do not measure engineering accuracy or live-provider compatibility. Full official smoke, MCP, cancellation, and artifact checks remain pending a working free endpoint and generated artifacts. Hugging Face dataset access and official OAuth CLI authentication are complete. The pinned private dataset archive is complete and verified, preserving case-sensitive paths for extraction on Linux. Free model/judge access and adequate free evaluation compute are not configured; no valid PLE score exists.
+The tests exercise control flow, protocol framing, streamed tool calls, usage accounting, cancellation, review/repair behavior, and analysis calculations. They do not measure engineering accuracy or live-provider compatibility. Full official smoke, MCP, cancellation, and artifact checks remain pending a working free endpoint and generated artifacts. Hugging Face dataset access and official OAuth CLI authentication are complete. The pinned private dataset archive is complete and verified, preserving case-sensitive paths for extraction on Linux. An included-quota Linux Codespace was prepared with local Docker and the unchanged pilot task; official local-Docker preflight and a local-only pilot build passed (115 MiB bundle). No model was called; this is not competition-readiness evidence. Codespace shutdown is verified. Groq Free status and quotas are confirmed, but API credential creation is pending. No model call or valid PLE score exists.
 
 Run the official kit, generate unpacked `artifacts/` with `eval/run.py`, validate and regrade them, and commit the harness and matching artifacts together. The final write-up must contain the repository URL and its exact 40-character release SHA. No fabricated artifacts or synthetic test results will be presented as development-set evidence.
 
