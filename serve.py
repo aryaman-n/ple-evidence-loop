@@ -10,6 +10,7 @@ import asyncio
 import base64
 import dataclasses
 import json
+import math
 import os
 import time
 from typing import Any
@@ -26,6 +27,13 @@ def positive_env(name: str, default: int) -> int:
     return value
 
 
+def nonnegative_env(name: str, default: float = 0) -> float:
+    value = float(os.getenv(name, str(default)))
+    if not math.isfinite(value) or value < 0:
+        raise ValueError(f"{name} must be finite and nonnegative")
+    return value
+
+
 @dataclasses.dataclass(frozen=True)
 class Settings:
     max_seconds: int = 3600
@@ -36,12 +44,17 @@ class Settings:
     verify: bool = True
     contract: bool = True
     images: bool = True
+    request_max_bytes: int = 0
+    min_request_interval_sec: float = 0
 
     @classmethod
     def from_env(cls) -> "Settings":
         rounds = int(os.getenv("PLE_MAX_FIX_ROUNDS", "2"))
         if not 0 <= rounds <= 3:
             raise ValueError("PLE_MAX_FIX_ROUNDS must be between 0 and 3")
+        request_bytes = int(os.getenv("PLE_REQUEST_MAX_BYTES", "0"))
+        if request_bytes < 0:
+            raise ValueError("PLE_REQUEST_MAX_BYTES must be nonnegative")
         return cls(
             max_seconds=positive_env("PLE_MAX_TASK_SECONDS", 3600),
             max_calls=positive_env("PLE_MAX_CALLS", 96),
@@ -51,6 +64,8 @@ class Settings:
             verify=os.getenv("PLE_VERIFY", "1") == "1",
             contract=os.getenv("PLE_CONTRACT", "1") == "1",
             images=os.getenv("PLE_IMAGES", "1") == "1",
+            request_max_bytes=request_bytes,
+            min_request_interval_sec=nonnegative_env("PLE_MIN_REQUEST_INTERVAL_SEC"),
         )
 
 
@@ -65,6 +80,17 @@ class Budget:
     output_charged: int = 0
     input_observed: int = 0
     unmetered_calls: int = 0
+    last_request_started: float | None = None
+
+    async def wait_for_slot(self, session: Any, reserve: float) -> None:
+        if self.last_request_started is None:
+            return
+        delay = max(0, self.last_request_started + self.settings.min_request_interval_sec - time.monotonic())
+        left = session.time_left()
+        if left is not None and left - reserve <= delay:
+            raise BudgetStop("request pacing would exceed phase deadline")
+        if delay:
+            await asyncio.sleep(delay)
 
     def reserve(self, output: int) -> int:
         if self.calls >= self.settings.max_calls:
@@ -199,13 +225,36 @@ class PhaseAgent(engine.Agent):
         # record()/compact() report calls so successful attempts are counted once.
         return None
 
+    def request_size_bytes(self, messages, tool_choice: str) -> int:
+        """Measure the serialized request envelope, not a provider token count."""
+        if self.responses:
+            payload = {"model": engine.MODEL, "input": engine.response_input(messages),
+                       "tools": [{"type": "function", **t["function"], "strict": False} for t in self.tools],
+                       "tool_choice": tool_choice, "stream": True, "store": False,
+                       "include": ["reasoning.encrypted_content"],
+                       "max_output_tokens": self.output_limit()}
+            if self.effort.get("reasoning_effort"):
+                payload["reasoning"] = {"effort": self.effort["reasoning_effort"]}
+        else:
+            payload = {"model": engine.MODEL, "messages": engine.marked(messages),
+                       "tools": self.tools, "tool_choice": tool_choice, "stream": True,
+                       "stream_options": {"include_usage": True},
+                       **self.effort, self.token_limit: self.output_limit()}
+        return len(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+
     async def stream(self, messages, tool_choice, reserve, head=None):
         if self.budget.calls >= self.call_ceiling:
             raise BudgetStop("phase request limit")
         phase_remaining = self.output_ceiling_total - self.budget.output_charged
         if phase_remaining < engine.MIN_OUTPUT:
             raise BudgetStop("phase output-token limit")
+        if self.settings.request_max_bytes:
+            size = self.request_size_bytes(messages, tool_choice)
+            if size > self.settings.request_max_bytes:
+                raise BudgetStop(f"request size limit: {size} bytes exceeds {self.settings.request_max_bytes}; task instruction preserved")
+        await self.budget.wait_for_slot(self.session, reserve)
         requested = self.budget.reserve(min(super().output_limit(), phase_remaining))
+        self.budget.last_request_started = time.monotonic()
         self.request_ceiling = requested
         reply = None
         try:
@@ -261,7 +310,8 @@ class PhaseAgent(engine.Agent):
             self.stop_reason = "phase time limit"
         except engine.openai.OpenAIError:
             self.stop_reason = "model API failure"
-        return self.session.completed_message or ("" if self.role == "repair" else self.session.final_message)
+        return self.session.completed_message or ("" if self.role == "repair" else
+                self.session.final_message or f"No completed answer: {self.stop_reason}.")
 
 
 def review_passed(text: str, observations: int) -> bool:

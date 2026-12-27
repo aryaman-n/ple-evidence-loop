@@ -59,9 +59,12 @@ RESPONSES_ONLY = re.compile(
 # (marked()); other models cache on their own.
 CACHE_MARK = "claude" in MODEL.lower()
 COMPACT_AT_TOKENS = int(os.environ.get("COMPACT_AT_TOKENS", "150000"))
-TOOL_RESULT_CHARS = 30_000
+TOOL_RESULT_CHARS = int(os.environ.get("TOOL_RESULT_CHARS", "30000"))
+if TOOL_RESULT_CHARS < 256:
+  raise ValueError("TOOL_RESULT_CHARS must be at least 256")
 # MCP tools are offered as functions up to this many characters of JSON in all
 DIRECT_MCP_CHARS = 40_000
+MCP_CATALOG_ONLY = os.environ.get("MCP_CATALOG_ONLY", "0") == "1"
 # functions one request may offer (OpenAI's limit), the built-in four included
 MAX_TOOLS = 128
 KEEP_RECENT_RESULTS = 12
@@ -1008,12 +1011,19 @@ class Agent:
         for name, (_, t) in self.mcp.items()
     ]
     if (
-        len(json.dumps(functions)) <= DIRECT_MCP_CHARS
+        not MCP_CATALOG_ONLY
+        and len(json.dumps(functions)) <= DIRECT_MCP_CHARS
         and len(self.tools) + len(functions) <= MAX_TOOLS
     ):
       self.tools += functions
       return MCP_DIRECT
     self.tools += MCP_TOOLS
+    if MCP_CATALOG_ONLY:
+      return (
+          "\nThe task offers application tools. Use mcp_find with descriptive"
+          " keywords to retrieve full tool schemas, then mcp_call. The full"
+          " catalog is held locally rather than included in every request."
+      )
     servers: dict[str, list[str]] = {}
     for name, (server, _) in self.mcp.items():
       servers.setdefault(server.name, []).append(name)

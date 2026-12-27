@@ -1,6 +1,6 @@
 # PLE Evidence Loop: verify the artifact, then repair the defect
 
-**Working draft — not ready for submission.** The current implementation passes 36 offline software tests, official configuration validation, and a fresh official Docker build. No PLE development task has been run, so its engineering accuracy and score–cost benefit remain unmeasured. The required experimental results must be added before submission.
+**Working draft — not ready for submission.** The current implementation passes 42 offline software tests, official configuration validation, and a fresh official Docker build. No PLE development task has been run, so its engineering accuracy and score–cost benefit remain unmeasured. The required experimental results must be added before submission.
 
 **Evaluated submission commit:** pending. **Original implementation checkpoint:** `9d2c06c47ef1f7b456cde180dc588aba41df57ef`. **Project link:** pending published repository. The checkpoint contains software and tests, not development-set artifacts; subsequent fixes are recorded in the repository history.
 
@@ -52,7 +52,7 @@ The current development spending limit is **$0 total**, superseding the earlier 
 
 | Evidence | Observed status |
 |---|---|
-| Offline unit and protocol integration tests | 36 passed currently; synthetic inputs and in-memory model/WebSocket transports; earlier checkpoint passed 34 |
+| Offline unit and protocol integration tests | 42 passed currently; synthetic inputs and in-memory model/WebSocket transports; earlier checkpoint passed 34 |
 | Official configuration validation | Passed |
 | Official Docker build | Current code passed; 115 MiB bundle |
 | Full official `kit check` | Stops at missing model endpoint configuration |

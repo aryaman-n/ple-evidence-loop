@@ -16,7 +16,9 @@ python -m unittest discover -s tests -v
 
 Tests use synthetic fixtures and mocked model replies. They spend no model credits and are not benchmark evaluation.
 
-Current software suite: **36 passed**, including two regressions for retaining provider-reported usage from unfinished streams. The earlier checkpoint passed 34 tests. The current code, including the usage-accounting fix, now passes official `kit validate` and `kit build`; the new bundle is 115 MiB.
+The [optional local pilot profile](profiles/README.md) reduces outputs and tool results, requests MCP schemas on demand, and adds request pacing and a serialized-byte guard. It is untested against a live provider and must not be reported as the default reviewed harness.
+
+Current software suite: **42 passed**, including regressions for unfinished-stream usage, optional request-size guards, and request pacing. The earlier checkpoint passed 34 tests. The current code, including the optional free-pilot controls, passes official `kit validate` and `kit build`; the new bundle is 115 MiB.
 
 ## Official validation and evaluation
 
@@ -43,7 +45,9 @@ Install Harbor in the evaluation machine using the pinned official command:
 uv tool install harbor==0.20.0 --with websockets
 ```
 
-The current Mac has 8 GB physical RAM and Docker has about 3.83 GiB. That is below the official full-evaluation requirement (at least 6 CPUs and 16.25 GB for the largest task plus serving stack). The full kit needs a larger x86_64 machine with local Docker; a remote `DOCKER_HOST` is not supported. No adequate free machine has been identified. Paid provisioning is not authorized, and paid usage has not started.
+The current Mac has 8 GB physical RAM and Docker about 3.83 GiB, leaving little headroom against the official declared container limits. This is a poor fit for real evaluation, not a formal prohibition: container CPU/RAM settings are caps, not reservations, and the inspected kit uses their sum to estimate concurrency rather than reject a smaller host. The guide recommends 6 CPUs / 16.25 GB for the largest stack; actual usage may be lower. [Official evaluation guide](https://github.com/google-research/ple/blob/main/eval/README.md), [concurrency code](https://github.com/google-research/ple/blob/main/eval/run.py), [Docker cap semantics](https://docs.docker.com/engine/containers/resource_constraints/).
+
+The verified GitHub browser account is `aryaman-n`; connector account `hades-02` is different. Codespaces shows unused 120 core-hours / 15 GB-month and an explicit $0 budget with “Usage blocked.” Available choices are 2 cores / 8 GB / 32 GB disk and 4 cores / 16 GB / 32 GB disk; no 8-core option was shown. No resource has been started. The 4-core choice covers the conservative 4-CPU / 8.25-GiB site-model pilot envelope. Larger unchanged tasks may also be attempted sequentially because summed caps are not an admission threshold; completion, OOM risk, timing effects and score comparability remain unmeasured. Use Docker local to the evaluation host; remote `DOCKER_HOST` is unsupported. [Current feasibility review](research/ZERO_COST_FEASIBILITY.md).
 
 ## Submission
 
