@@ -1,0 +1,264 @@
+"""In-memory protocol integration: real bridge, streaming decoder and tool loop.
+
+The transports implement WebSocket/SDK interfaces without opening a socket or
+calling a model. Files below live only in the simulated task-container dictionary.
+"""
+import asyncio
+import base64
+import copy
+import io
+import json
+import sys
+import unittest
+from contextlib import redirect_stderr
+from pathlib import Path
+from unittest.mock import patch
+
+from openai.types.chat import ChatCompletionChunk
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import engine
+import serve
+import taskbridge
+
+
+TASK = {"type": "task", "protocol": 1, "session": "offline-test",
+        "instruction": "Write report.md with the force and its units, then reopen it.",
+        "workdir": "/app", "limits": {"agent_timeout_sec": 3600}, "mcp_servers": []}
+REPORT = "Force = 12 N\n"
+MANIFEST = "Saved /app/report.md: Force = 12 N. Reopened and checked units."
+
+
+class EvaluatorSocket:
+    """WebSocket duck type that answers protocol requests like a tiny evaluator."""
+
+    def __init__(self, first=None):
+        self.incoming = asyncio.Queue()
+        self.incoming.put_nowait(json.dumps(TASK if first is None else first))
+        self.sent = []
+        self.files = {}
+
+    async def recv(self):
+        return await self.incoming.get()
+
+    def __aiter__(self):
+        return self
+
+    async def __anext__(self):
+        return await self.recv()
+
+    async def cancel(self):
+        await self.incoming.put(json.dumps({"type": "cancel", "reason": "timeout"}))
+
+    async def send(self, frame):
+        self.assert_text(frame)
+        message = json.loads(frame)
+        self.sent.append(message)
+        kind = message["type"]
+        response = {"type": "result", "id": message.get("id"), "ok": True}
+        if kind == "write_file":
+            data = base64.b64decode(message["content_b64"], validate=True)
+            path = message["path"]
+            self.files[path] = (self.files.get(path, b"") if message.get("append") else b"") + data
+            response["size"] = len(self.files[path])
+        elif kind == "read_file":
+            data = self.files[message["path"]]
+            response.update(content_b64=base64.b64encode(data).decode(), size=len(data), truncated=False)
+        elif kind == "exec":
+            response.update(exit_code=0, output="ok", timed_out=False, truncated=False)
+        else:
+            return
+        await self.incoming.put(json.dumps(response))
+
+    @staticmethod
+    def assert_text(frame):
+        if not isinstance(frame, str):
+            raise AssertionError("protocol requires UTF-8 JSON text frames")
+
+
+def chunk(delta=None, finish=None, usage=None):
+    return ChatCompletionChunk.model_validate({
+        "id": "offline-completion", "created": 0, "model": "offline-model",
+        "object": "chat.completion.chunk",
+        "choices": [] if usage else [{"index": 0, "delta": delta or {}, "finish_reason": finish}],
+        "usage": usage,
+    })
+
+
+def turn(tool=None, arguments=None, text=""):
+    chunks = []
+    if text:
+        chunks += [chunk({"role": "assistant", "content": text[:len(text)//2]}),
+                   chunk({"content": text[len(text)//2:]})]
+    if tool:
+        encoded = json.dumps(arguments)
+        split = len(encoded) // 2
+        chunks += [chunk({"tool_calls": [{
+            "index": 0, "id": f"call-{tool}", "type": "function",
+            "function": {"name": tool, "arguments": encoded[:split]},
+            "extra_content": {"google": {"thought_signature": "opaque-test-signature"}},
+        }]}), chunk({"tool_calls": [{"index": 0, "function": {"arguments": encoded[split:]}}]})]
+    chunks += [chunk(finish="tool_calls" if tool else "stop"), chunk(usage={
+        "prompt_tokens": 40, "completion_tokens": 15, "total_tokens": 55,
+        "prompt_tokens_details": {"cached_tokens": 10},
+    })]
+    return chunks
+
+
+class ModelTransport:
+    def __init__(self, scripts, cancel_socket=None, cancel_prefix=""):
+        self.scripts = list(scripts)
+        self.requests = []
+        self.cancel_socket = cancel_socket
+        self.cancelled = False
+        self.cancel_prefix = cancel_prefix
+
+    async def create(self, **request):
+        self.requests.append(copy.deepcopy(request))
+        if self.scripts:
+            script = self.scripts.pop(0)
+            async def stream():
+                for item in script:
+                    yield item
+            return stream()
+        if self.cancel_socket:
+            async def stopped_stream():
+                if self.cancel_prefix:
+                    yield chunk({"content": self.cancel_prefix})
+                await self.cancel_socket.cancel()
+                try:
+                    await asyncio.Future()
+                except asyncio.CancelledError:
+                    self.cancelled = True
+                    raise
+                if False:
+                    yield None
+            return stopped_stream()
+        raise AssertionError("unexpected extra model call")
+
+
+class ProtocolIntegrationTests(unittest.IsolatedAsyncioTestCase):
+    async def run_session(self, ws, transport, handler=serve.solve, *, verify=False, settings=None):
+        settings = settings or serve.Settings(verify=verify, images=False)
+        with patch.object(engine.client.chat.completions, "create", transport.create), \
+             patch.object(serve.Settings, "from_env", return_value=settings):
+            await asyncio.wait_for(taskbridge._session(ws, handler), 5)
+        await asyncio.sleep(0)  # let taskbridge's cancelled reader drain
+
+    async def test_streamed_tools_write_reopen_then_done(self):
+        ws = EvaluatorSocket()
+        model = ModelTransport([
+            turn("write_file", {"path": "report.md", "content": REPORT}),
+            turn("read_file", {"path": "report.md"}),
+            turn(text=MANIFEST),
+        ])
+        await self.run_session(ws, model)
+        requests = [m for m in ws.sent if m["type"] in ("write_file", "read_file")]
+        self.assertEqual([m["type"] for m in requests], ["write_file", "read_file"])
+        self.assertEqual(len({m["id"] for m in requests}), 2)
+        self.assertEqual(ws.files["/app/report.md"], REPORT.encode())
+        self.assertEqual(ws.sent[-1]["type"], "done")
+        self.assertIn(MANIFEST, ws.sent[-1]["final_message"])
+        self.assertEqual(len([m for m in ws.sent if m["type"] == "done"]), 1)
+        usage = [m for m in ws.sent if m["type"] == "usage"]
+        self.assertEqual(len(usage), 3)
+        self.assertEqual(sum(m["output_tokens"] for m in usage), 45)
+        self.assertTrue(all(m["cache_read_tokens"] == 10 for m in usage))
+        # Actual streamed argument fragments and provider extensions survive replay.
+        history = model.requests[1]["messages"]
+        tool_turn = next(m for m in history if m.get("tool_calls"))
+        call = tool_turn["tool_calls"][0]
+        self.assertEqual(json.loads(call["function"]["arguments"])["content"], REPORT)
+        self.assertEqual(call["extra_content"]["google"]["thought_signature"], "opaque-test-signature")
+        result = next(m for m in history if m["role"] == "tool")
+        self.assertEqual(result["tool_call_id"], call["id"])
+        logs = "\n".join(m["text"] for m in ws.sent if m["type"] == "log")
+        self.assertNotIn(REPORT.strip(), logs)
+
+    async def test_cancellation_preserves_file_and_latest_worker_manifest(self):
+        ws = EvaluatorSocket()
+        model = ModelTransport([
+            turn("write_file", {"path": "report.md", "content": REPORT}, text=MANIFEST),
+        ], cancel_socket=ws)
+        await self.run_session(ws, model)
+        self.assertEqual(ws.files["/app/report.md"], REPORT.encode())
+        self.assertEqual(ws.sent[-1]["type"], "done")
+        self.assertIn(MANIFEST, ws.sent[-1]["final_message"])
+        self.assertTrue(model.cancelled)
+        self.assertEqual(len([m for m in ws.sent if m["type"] == "done"]), 1)
+
+    async def test_handler_failure_after_write_retains_artifact_and_summary(self):
+        ws = EvaluatorSocket()
+        sentinel = "SENSITIVE_SENTINEL_DO_NOT_LOG"
+        async def failed(session):
+            await session.write_file("/app/report.md", REPORT)
+            session.final_message = MANIFEST
+            raise RuntimeError(sentinel)
+        stderr = io.StringIO()
+        with redirect_stderr(stderr):
+            await self.run_session(ws, ModelTransport([]), failed)
+        self.assertEqual(ws.files["/app/report.md"], REPORT.encode())
+        self.assertEqual(ws.sent[-1], {"type": "done", "final_message": MANIFEST})
+        self.assertNotIn(sentinel, stderr.getvalue())
+        self.assertNotIn(sentinel, json.dumps(ws.sent))
+        self.assertIn("RuntimeError", stderr.getvalue())
+
+    async def test_cancelled_reviewer_cannot_replace_worker_manifest(self):
+        ws = EvaluatorSocket()
+        model = ModelTransport([
+            turn("write_file", {"path": "report.md", "content": REPORT}),
+            turn("read_file", {"path": "report.md"}),
+            turn(text=MANIFEST),
+            turn("read_file", {"path": "report.md"}, text="Reviewer-only provisional findings"),
+        ], cancel_socket=ws)
+        await self.run_session(ws, model, verify=True)
+        self.assertEqual(ws.files["/app/report.md"], REPORT.encode())
+        self.assertEqual(ws.sent[-1]["type"], "done")
+        self.assertEqual(ws.sent[-1]["final_message"], MANIFEST)
+        self.assertNotIn("Reviewer-only", ws.sent[-1]["final_message"])
+
+    async def test_cancelled_repair_progress_and_partial_text_preserve_completed_manifest(self):
+        ws = EvaluatorSocket()
+        fail = json.dumps({"status": "FAIL", "checks": [], "issues": ["Check units"]})
+        model = ModelTransport([
+            turn("write_file", {"path": "report.md", "content": REPORT}),
+            turn("read_file", {"path": "report.md"}),
+            turn(text=MANIFEST),
+            turn("read_file", {"path": "report.md"}),
+            turn(text=fail),
+            turn("read_file", {"path": "report.md"}, text="I will check the units again"),
+        ], cancel_socket=ws, cancel_prefix="Incomplete replacement manifest")
+        await self.run_session(ws, model, verify=True)
+        self.assertEqual(ws.sent[-1], {"type": "done", "final_message": MANIFEST})
+        self.assertEqual(ws.files["/app/report.md"], REPORT.encode())
+        self.assertTrue(model.cancelled)
+
+    async def test_budget_interrupted_repair_is_not_adopted_as_manifest(self):
+        ws = EvaluatorSocket()
+        fail = json.dumps({"status": "FAIL", "checks": [], "issues": ["Check units"]})
+        model = ModelTransport([
+            turn("write_file", {"path": "report.md", "content": REPORT}),
+            turn("read_file", {"path": "report.md"}),
+            turn(text=MANIFEST),
+            turn("read_file", {"path": "report.md"}),
+            turn(text=fail),
+            turn("read_file", {"path": "report.md"}, text="I will check the units again"),
+            turn(text=fail),
+        ])
+        settings = serve.Settings(verify=True, images=False, max_calls=8, max_fix_rounds=1)
+        await self.run_session(ws, model, settings=settings)
+        self.assertTrue(ws.sent[-1]["final_message"].startswith(MANIFEST))
+        self.assertNotIn("I will check", ws.sent[-1]["final_message"])
+        self.assertIn("incomplete or defects remain", ws.sent[-1]["final_message"])
+
+    async def test_bad_opening_frame_is_rejected_without_execution(self):
+        ws = EvaluatorSocket({"type": "result", "id": "wrong-opening"})
+        model = ModelTransport([])
+        await self.run_session(ws, model)
+        self.assertEqual(ws.sent, [{"type": "error", "message": "expected a task message first"}])
+        self.assertEqual(model.requests, [])
+        self.assertEqual(ws.files, {})
+
+
+if __name__ == "__main__":
+    unittest.main()

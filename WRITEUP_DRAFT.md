@@ -1,0 +1,57 @@
+# PLE Evidence Loop: verify the artifact, then repair the defect
+
+**Working draft — not ready for submission.** No PLE development task has been run. This document contains the implemented approach and planned experiments; it makes no measured performance claim. Replace this status with a supported headline finding only after evaluation.
+
+**Submission commit:** pending evaluated release. **Project link:** pending published repository.
+
+## Approach and architecture
+
+PLE asks an agent to transform project files into usable engineering deliverables. Our hypothesis is that explicit acceptance criteria and a fresh review of the resulting files can improve reliability per unit of compute. That hypothesis is not yet validated.
+
+PLE Evidence Loop wraps the official PLE `custom-openai` engine with three roles: an engineer, an independent reviewer, and a repair engineer. All roles use the single model declared for a run. The review is independent context, not an independent model or a guarantee of correctness.
+
+The engineer inspects the task and its source files, identifies output paths, formats, tolerances, and feasibility constraints, then writes an initial deliverable early. It computes numerical results with code and records concrete sources and checks in a concise delivery manifest. The reviewer sees the task and manifest, independently opens the actual outputs, and returns a structured list of checks and defects. Blank, malformed, or uninspected reviews cannot pass. Repairs address the reported defects and are followed by another review while resources remain.
+
+The official engine supplies streaming, model-signature preservation, API retry and context handling, and task MCP discovery. Our contribution is the phased control policy, acceptance-contract prompts, stricter review acceptance, bounded repair, and shared request/output-token accounting. The code retains Google's Apache-2.0 attribution. No third-party entrant implementation was used.
+
+**Figure 1:** `media/architecture.png` shows the implemented control flow. The Media Gallery cover is `media/cover.png`.
+
+## Insight and failure analysis
+
+The central test is whether review improves the submitted artifacts enough to justify its cost. We will compare the full harness with verification disabled under a matched total resource ceiling, and separately disable the explicit acceptance contract. We will report regressions as well as improvements. A review that notices a defect but cannot finish repairing it is a failure to deliver, even if its diagnosis is accurate.
+
+Failure labels will come from inspection of actual outputs and grader evidence: input extraction, unsupported assumptions or standards, units and arithmetic, constraint violations, output format or path, tool/API failure, and unfinished work. Unrun or ungraded tasks will be identified separately. Labels will not be inferred from task names. No failure distribution is available yet.
+
+**Figure 2, pending:** failure breakdown across all 29 dev tasks, including coverage and unresolved cases.
+
+## Engineering reasoning
+
+The acceptance contract asks for traceable inputs, explicit assumptions, executable calculations, and checks of units, signs, limiting cases, and hard constraints before optimizing a design. The reviewer must reopen outputs with appropriate parsers and recompute decisive quantities. Evidence references may be drawing pages, spreadsheet cells, CAD object IDs, or tool results.
+
+Before submission, this section needs a concrete dev-task case study: the governing requirements, what the agent actually delivered, one numerical or geometric verification, the observed defect and repair, and the final grader outcome. Compare that evidence with a documented licensed-engineer workflow. No licensed-engineer review has occurred, and none is implied by the role prompts.
+
+Direct file writes are removed from the reviewer's tool set, and MCP access is limited to tools marked read-only. Bash remains available for calculation and inspection; its non-mutating behavior is instructed rather than enforced by an operating-system sandbox. Correlated model errors and incomplete source extraction remain limitations.
+
+## Cross-model generalizability
+
+The runtime accepts evaluator-provided model credentials and uses one declared model per task. The current provisional Stage 2 target is `google-cloud/gemini-4-neon`, supported on the live competition page. This selection is not the result of a measured comparison.
+
+The experiment plan prioritizes all 29 dev tasks on two model families. Record exact model identifiers, reasoning settings, request ceilings, judge model, kit commit, dataset commit, and run dates. Local models and judges are allowed by the competition, but results from a different judge must be labeled and are not interchangeable with official scores. A comparison table will be inserted only after both runs have actual results.
+
+## Efficiency and scaling
+
+A shared governor bounds attempted model calls and requested output tokens across work, review, repair, retries, and compaction. Failed streams without usage retain their full output reservation. Input-token control uses observed usage and therefore is not a hard billing limit. Separate phase clocks and a final-response reserve prevent an individual phase from consuming the entire task deadline.
+
+The authorized development budget is $500 including model calls, judging, and compute. Stage allocation and stopping rules are recorded in `research/EXPERIMENT_PLAN.md`. Provider usage and invoices must be reconciled before expanding the experiment; token caps alone do not enforce a dollar budget.
+
+**Figure 3, pending:** dev score against reported tokens or runtime for matched task coverage. Dollar costs will be shown only with documented applicable prices and explicit treatment of judge and infrastructure charges. No accuracy plateau or headroom estimate can be supported before those runs.
+
+## Reproduction and current evidence
+
+The harness has local software tests; these test control flow and accounting, not engineering accuracy. The official configuration validator accepts `submission.yaml`. Full official smoke, MCP, cancellation, and artifact checks are still pending a working model endpoint and generated artifacts. The dev dataset requires approved Hugging Face access.
+
+Run the official kit, generate unpacked `artifacts/` with `eval/run.py`, validate and regrade them, and commit the harness and matching artifacts together. The final write-up must contain the repository URL and its exact 40-character release SHA. No fabricated artifacts or synthetic test results will be presented as development-set evidence.
+
+Sources: [competition requirements](https://www.kaggle.com/competitions/physical-engineerings-last-exam/overview), [official kit](https://github.com/google-research/ple), [protocol](https://github.com/google-research/ple/blob/main/docs/protocol.md), [artifact contract](https://github.com/google-research/ple/blob/main/docs/artifacts.md), [dataset](https://huggingface.co/datasets/google/physical-engineerings-last-exam).
+
+Documentation license: CC BY 4.0.

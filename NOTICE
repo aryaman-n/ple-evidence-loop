@@ -1,0 +1,15 @@
+PLE Evidence Loop
+
+engine.py and taskbridge.py are derived from Google's Apache-2.0 licensed
+PLE custom-openai sample submission at:
+https://github.com/google-research/ple
+Upstream commit: 40357c967e22240509792623c54ffd4a61e044d3
+Copyright 2026 Google LLC. Original notices are preserved.
+Local changes: engine.py converts multimodal input for the Responses API;
+taskbridge.py omits raw exception bodies from harness error diagnostics.
+
+Original orchestration, tests, and analysis tooling were developed with AI
+coding assistance for Aryaman Vaishya. No third-party entrant code was used.
+Code: Apache License 2.0 (LICENSE).
+Original write-up and documentation: CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
