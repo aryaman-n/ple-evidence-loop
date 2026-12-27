@@ -638,6 +638,7 @@ class Reply:
         None,
     )
     self.extra = {}  # fields beyond DELTA_FIELDS, sent back with the message
+    self.reasoning_field = "reasoning_content"
     self._by_index, self._by_id, self._last = {}, {}, None
 
   def add_call(self, part: Any) -> None:
@@ -755,7 +756,7 @@ class Reply:
           for c in self.calls.values()
       ]
     if self.reasoning:
-      message["reasoning_content"] = self.reasoning
+      message[self.reasoning_field] = self.reasoning
     return drop_thinking(message, unless=signed)
 
 
@@ -1385,11 +1386,14 @@ class Agent:
         delta = chunk.choices[0].delta
         reply.finish = chunk.choices[0].finish_reason or reply.finish
         reply.text += delta.content or ""
-        reply.reasoning += (
-            getattr(delta, "reasoning_content", None)
-            or getattr(delta, "reasoning", None)
-            or ""
-        )
+        for field in ("reasoning_content", "reasoning"):
+          reasoning = getattr(delta, field, None)
+          if reasoning:
+            # Echo the provider's actual field instead of renaming it. Opaque
+            # extension fields and signed tool metadata are handled separately.
+            reply.reasoning_field = field
+            reply.reasoning += reasoning
+            break
         reply.extra = merged(reply.extra, extra_fields(delta, DELTA_FIELDS))
         for part in delta.tool_calls or []:
           reply.add_call(part)

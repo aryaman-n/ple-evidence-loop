@@ -8,6 +8,7 @@ import types
 import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
+from openai import _base_client
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import engine
@@ -97,6 +98,120 @@ class VerdictTests(unittest.TestCase):
 
 
 class RuntimeTests(unittest.IsolatedAsyncioTestCase):
+    @staticmethod
+    def api_failure(code):
+        secret = "SENSITIVE_KEY_AND_PRIVATE_TASK_SENTINEL"
+        http = _base_client.httpx2
+        response = http.Response(
+            400, headers={"x-private": secret},
+            request=http.Request("POST", "https://example.invalid",
+                                 headers={"Authorization": "Bearer " + secret}),
+        )
+        return engine.openai.BadRequestError(
+            secret, response=response,
+            body={"message": secret, "code": code, "param": secret,
+                  "type": secret, "failed_generation": secret},
+        )
+
+    async def test_known_tool_failure_logs_only_safe_classification(self):
+        worker = agent()
+        error = self.api_failure("tool_use_failed")
+        with patch.object(engine.Agent, "run", new=AsyncMock(side_effect=error)):
+            result = await worker.run()
+        self.assertEqual(worker.stop_reason, "model API failure")
+        logged = worker.session.parent.log.call_args.args[0]
+        self.assertEqual(json.loads(logged), {"event": "model_api_error",
+                         "exception_class": "BadRequestError", "http_status": 400,
+                         "error_code": "tool_use_failed"})
+        self.assertNotIn("SENSITIVE_KEY", logged + result)
+        self.assertNotIn("failed_generation", logged)
+
+    async def test_unknown_error_metadata_is_not_disclosed(self):
+        worker = agent()
+        error = self.api_failure("SENSITIVE_UNKNOWN_ERROR_CODE")
+        with patch.object(engine.Agent, "run", new=AsyncMock(side_effect=error)):
+            result = await worker.run()
+        logged = worker.session.parent.log.call_args.args[0]
+        self.assertEqual(json.loads(logged)["error_code"], "unclassified")
+        self.assertNotIn("SENSITIVE", logged + result)
+        # Unknown subclass names and noninteger status values are not trusted
+        # metadata either, even if supplied by a provider wrapper.
+        error_type = type("SENSITIVE_CUSTOM_CLASS", (engine.openai.OpenAIError,), {})
+        unknown = error_type("SENSITIVE_MESSAGE")
+        unknown.status_code = "SENSITIVE_STATUS"
+        unknown.code = "SENSITIVE_CODE"
+        safe = serve.safe_api_diagnostic(unknown)
+        self.assertEqual(safe["exception_class"], "OpenAIError")
+        self.assertIsNone(safe["http_status"])
+        self.assertNotIn("SENSITIVE", json.dumps(safe))
+
+    @staticmethod
+    def compaction_history(turns=8, result_chars=20):
+        messages = [{"role": "system", "content": "Synthetic instructions"},
+                    {"role": "user", "content": "Synthetic task"}]
+        for index in range(turns):
+            messages.extend([
+                {"role": "assistant", "content": "Synthetic tool call"},
+                {"role": "tool", "tool_call_id": str(index), "content": "x" * result_chars},
+            ])
+        return messages
+
+    @staticmethod
+    def metered_reply(text):
+        reply = engine.Reply()
+        reply.text, reply.finish = text, "stop"
+        reply.usage = types.SimpleNamespace(prompt_tokens=40, completion_tokens=15)
+        return reply
+
+    async def test_last_global_or_phase_request_is_preserved_for_task_work(self):
+        for global_limit, phase_limit in ((8, 10), (10, 8)):
+            with self.subTest(global_limit=global_limit, phase_limit=phase_limit):
+                worker = agent(settings=serve.Settings(max_calls=global_limit))
+                worker.call_ceiling = phase_limit
+                worker.budget.calls = 7
+                worker.messages = self.compaction_history()
+                before = list(worker.messages)
+                with patch.object(engine.Agent, "stream", new=AsyncMock(return_value=self.metered_reply("Final delivery manifest"))) as stream:
+                    self.assertFalse(await worker.compact(force=True))
+                    stream.assert_not_called()
+                    self.assertEqual(worker.budget.calls, 7)
+                    self.assertEqual(worker.messages, before)
+                    self.assertFalse(worker._in_compaction)
+                    reply = await worker.complete()
+                self.assertEqual(reply.text, "Final delivery manifest")
+                self.assertEqual(stream.await_count, 1)
+                self.assertEqual(worker.budget.calls, 8)
+                self.assertEqual(worker.session.completed_message, "Final delivery manifest")
+
+    async def test_last_request_still_allows_free_old_result_trimming(self):
+        worker = agent(settings=serve.Settings(max_calls=8))
+        worker.budget.calls = 7
+        worker.messages = self.compaction_history(turns=14, result_chars=1200)
+        with patch.object(engine.Agent, "stream", new=AsyncMock()) as stream:
+            self.assertTrue(await worker.compact())
+        stream.assert_not_called()
+        self.assertEqual(worker.budget.calls, 7)
+        self.assertIn("removed to save context", worker.messages[3]["content"])
+        self.assertEqual(worker.messages[-1]["content"], "x" * 1200)
+        self.assertFalse(worker._in_compaction)
+
+    async def test_two_remaining_requests_allow_notes_then_task_work(self):
+        worker = agent(settings=serve.Settings(max_calls=8))
+        worker.budget.calls = 6
+        worker.messages = self.compaction_history()
+        with patch.object(engine.Agent, "stream", new=AsyncMock(side_effect=[
+                self.metered_reply("Compact factual notes"),
+                self.metered_reply("Final delivery manifest")])) as stream:
+            self.assertTrue(await worker.compact(force=True))
+            self.assertEqual(worker.budget.calls, 7)
+            self.assertEqual(worker.session.completed_message, "")
+            self.assertIn("Compact factual notes", worker.messages[2]["content"])
+            self.assertFalse(worker._in_compaction)
+            await worker.complete()
+        self.assertEqual(stream.await_count, 2)
+        self.assertEqual(worker.budget.calls, 8)
+        self.assertEqual(worker.session.completed_message, "Final delivery manifest")
+
     async def test_image_tool_reserves_slot_before_mcp_catalog_selection(self):
         worker = agent()
         worker.session.parent.mcp_servers = [{"name": "apps", "url": "http://test/mcp"}]

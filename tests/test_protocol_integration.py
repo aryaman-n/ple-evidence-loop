@@ -15,6 +15,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from openai.types.chat import ChatCompletionChunk
+from openai import _base_client
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import engine
@@ -138,6 +139,67 @@ class ModelTransport:
 
 
 class ProtocolIntegrationTests(unittest.IsolatedAsyncioTestCase):
+    async def assert_sdk_reasoning_roundtrip(self, field):
+        """Use the real SDK JSON serializer/SSE parser with an in-memory server."""
+        http = _base_client.httpx2
+        ws = EvaluatorSocket()
+        captured = []
+        signed_block = {"type": "thinking", "thinking": "synthetic opaque data",
+                        "signature": "opaque-signed-block"}
+        other = "reasoning" if field == "reasoning_content" else "reasoning_content"
+        fragments = [chunk({field: "synthetic-a", other: "",
+                            "provider_specific_fields": {"thinking_blocks": [signed_block]},
+                            "extra_content": {"opaque": "turn-signature"}}),
+                     chunk({field: "-b"})]
+        tools = turn("write_file", {"path": "report.md", "content": REPORT})
+        tool_delta = tools[0].model_dump(exclude_none=True)
+        tool_delta["choices"][0]["delta"]["tool_calls"][0]["function"]["extra_content"] = {
+            "opaque": "function-signature"}
+        tools[0] = ChatCompletionChunk.model_validate(tool_delta)
+        scripts = [fragments + tools, turn(text="Saved /app/report.md.")]
+
+        def handle(request):
+            captured.append(json.loads(request.content))
+            if len(captured) == 2:
+                message = next(m for m in captured[-1]["messages"] if m.get("tool_calls"))
+                # A strict provider rejects the wrong name, as the live field
+                # probe did; this fixture never makes a network connection.
+                if message.get(field) != "synthetic-a-b" or other in message:
+                    return http.Response(400, json={"error": {
+                        "message": "unexpected assistant field", "code": "unsupported_parameter"}})
+            body = "".join("data: " + item.model_dump_json(exclude_none=True) + "\n\n"
+                           for item in scripts[len(captured) - 1]) + "data: [DONE]\n\n"
+            return http.Response(200, content=body.encode(),
+                                 headers={"content-type": "text/event-stream"})
+
+        async with http.AsyncClient(transport=http.MockTransport(handle)) as transport:
+            async with engine.openai.AsyncOpenAI(api_key="offline-test-key", base_url="https://example.invalid/v1",
+                                                max_retries=0, http_client=transport) as client:
+                with patch.object(engine, "client", client), \
+                     patch.object(serve.Settings, "from_env", return_value=serve.Settings(verify=False, images=False)):
+                    await asyncio.wait_for(taskbridge._session(ws, serve.solve), 5)
+                await asyncio.sleep(0)
+        self.assertEqual(len(captured), 2)
+        self.assertIn("Saved /app/report.md.", ws.sent[-1]["final_message"])
+        message = next(m for m in captured[1]["messages"] if m.get("tool_calls"))
+        self.assertEqual(message[field], "synthetic-a-b")
+        self.assertNotIn(other, message)
+        self.assertEqual(message["provider_specific_fields"]["thinking_blocks"], [signed_block])
+        self.assertEqual(message["extra_content"], {"opaque": "turn-signature"})
+        call = message["tool_calls"][0]
+        self.assertEqual(call["extra_content"]["google"]["thought_signature"], "opaque-test-signature")
+        self.assertEqual(call["function"]["extra_content"], {"opaque": "function-signature"})
+        self.assertEqual(ws.files["/app/report.md"], REPORT.encode())
+        self.assertFalse(any('"event": "model_api_error"' in m.get("text", "")
+                             for m in ws.sent if m["type"] == "log"))
+
+    async def test_sdk_roundtrip_preserves_reasoning_field_and_signed_extensions(self):
+        await self.assert_sdk_reasoning_roundtrip("reasoning")
+
+    async def test_sdk_roundtrip_preserves_reasoning_content_and_signed_extensions(self):
+        self.assertEqual(engine.Reply().reasoning_field, "reasoning_content")
+        await self.assert_sdk_reasoning_roundtrip("reasoning_content")
+
     async def run_session(self, ws, transport, handler=serve.solve, *, verify=False, settings=None):
         settings = settings or serve.Settings(verify=verify, images=False)
         with patch.object(engine.client.chat.completions, "create", transport.create), \

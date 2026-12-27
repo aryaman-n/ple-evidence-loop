@@ -73,6 +73,36 @@ class BudgetStop(Exception):
     """A locally enforced request/output budget has been reached."""
 
 
+SAFE_API_ERROR_CODES = frozenset({
+    "tool_use_failed", "invalid_api_key", "context_length_exceeded",
+    "rate_limit_exceeded", "model_not_found", "invalid_request_error",
+    "unsupported_parameter",
+})
+SAFE_API_ERROR_CLASSES = {
+    getattr(engine.openai, name): name for name in (
+        "OpenAIError", "APIError", "APIStatusError", "APIConnectionError",
+        "APITimeoutError", "APIResponseValidationError", "BadRequestError",
+        "AuthenticationError", "PermissionDeniedError", "NotFoundError",
+        "ConflictError", "UnprocessableEntityError", "RateLimitError",
+        "InternalServerError",
+    ) if hasattr(engine.openai, name)
+}
+SAFE_API_ERROR_CLASSES.update({engine.StreamBadRequest: "StreamBadRequest",
+                               engine.StreamCut: "StreamCut"})
+
+
+def safe_api_diagnostic(exc: engine.openai.OpenAIError) -> dict[str, Any]:
+    """Classify an SDK error without rendering its message, body or headers."""
+    status = getattr(exc, "status_code", None)
+    code = getattr(exc, "code", None)
+    return {
+        "event": "model_api_error",
+        "exception_class": SAFE_API_ERROR_CLASSES.get(type(exc), "OpenAIError"),
+        "http_status": status if type(status) is int and 100 <= status <= 599 else None,
+        "error_code": code if isinstance(code, str) and code in SAFE_API_ERROR_CODES else "unclassified",
+    }
+
+
 @dataclasses.dataclass
 class Budget:
     settings: Settings
@@ -179,6 +209,7 @@ class PhaseAgent(engine.Agent):
         self.stop_reason = "complete"
         self.pending_images: list[dict[str, Any]] = []
         self.active_images: list[dict[str, Any]] = []
+        self._in_compaction = False
 
     async def connect_mcp(self) -> str:
         # Reserve this slot before the engine chooses direct MCP tools or catalog
@@ -225,6 +256,16 @@ class PhaseAgent(engine.Agent):
         # record()/compact() report calls so successful attempts are counted once.
         return None
 
+    async def compact(self, force: bool = False) -> bool:
+        # Let the engine trim older results without a model call, but identify
+        # any notes request so it cannot consume the last task-work request slot.
+        previous = self._in_compaction
+        self._in_compaction = True
+        try:
+            return await super().compact(force)
+        finally:
+            self._in_compaction = previous
+
     def request_size_bytes(self, messages, tool_choice: str) -> int:
         """Measure the serialized request envelope, not a provider token count."""
         if self.responses:
@@ -243,6 +284,11 @@ class PhaseAgent(engine.Agent):
         return len(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
 
     async def stream(self, messages, tool_choice, reserve, head=None):
+        remaining_calls = min(self.call_ceiling, self.settings.max_calls) - self.budget.calls
+        if self._in_compaction and remaining_calls < 2:
+            # compact() catches StreamCut and leaves history intact. BudgetStop
+            # would instead terminate the phase and strand the remaining slot.
+            raise engine.StreamCut("compaction skipped: final request reserved for task work")
         if self.budget.calls >= self.call_ceiling:
             raise BudgetStop("phase request limit")
         phase_remaining = self.output_ceiling_total - self.budget.output_charged
@@ -308,8 +354,11 @@ class PhaseAgent(engine.Agent):
             self.stop_reason = str(exc)
         except (asyncio.TimeoutError, engine.OutOfTime, engine.CutOff):
             self.stop_reason = "phase time limit"
-        except engine.openai.OpenAIError:
+        except engine.openai.OpenAIError as exc:
             self.stop_reason = "model API failure"
+            # Bypass the phase's blanket diagnostic suppression only for this
+            # closed set of safe categories; never forward the SDK error itself.
+            await self.session.parent.log(json.dumps(safe_api_diagnostic(exc)))
         return self.session.completed_message or ("" if self.role == "repair" else
                 self.session.final_message or f"No completed answer: {self.stop_reason}.")
 
