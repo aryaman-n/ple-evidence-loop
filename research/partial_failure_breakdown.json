@@ -1,0 +1,338 @@
+{
+  "schema_version": 1,
+  "snapshot_label": "2026-12-27, through completed recovery-wind32-001",
+  "snapshot_utc": "2026-12-27T19:51:16.392750+00:00",
+  "scope": "Partial observed failure breakdown across mixed frozen selected-task pilots; not a complete 29-task evaluation or engineering root-cause analysis.",
+  "aggregation": "Matrix: latest valid measured result per task/model. Run-level counts: each measured-zero experiment once per evidenced category, with overlapping categories. Unmeasured grader failure is separate.",
+  "task_id_source": "Official eval/dev_set.yaml task IDs only",
+  "kit_commit": "40357c967e22240509792623c54ffd4a61e044d3",
+  "dataset_revision": "a10b6d1b56534e2b029615b9df903e13d0a20ad7",
+  "expected_tasks": 29,
+  "models": [
+    {
+      "id": "openai/gpt-oss-120b",
+      "label": "GPT-OSS 120B"
+    },
+    {
+      "id": "qwen/qwen3.8-27b",
+      "label": "Qwen3.8 27B"
+    }
+  ],
+  "task_ids": [
+    "backfeed-energization-reply",
+    "cooling-water-flush-plan",
+    "data-center-site-model",
+    "data-hall-device-takeoff",
+    "data-hall-mep-routing",
+    "data-hall-mep-routing-offset",
+    "division-26-specifications",
+    "emergency-spillway-check",
+    "engineers-estimate-check",
+    "eor-review-corrections",
+    "fill-compaction-acceptance",
+    "fire-solve-convergence",
+    "fire-test-validation-memo",
+    "footing-settlement-verification",
+    "foundation-strategy",
+    "frame-extension-method",
+    "heat-rejection-life-cycle-cost",
+    "landscape-sheet-revision",
+    "les-mesh-resolution",
+    "lv-cable-sizing",
+    "mv-conveyance-study",
+    "permission-to-operate-memo",
+    "pre-application-capacity-response",
+    "roof-deck-design",
+    "seismic-diaphragm-shear",
+    "shoring-design-verification",
+    "solar-supplemental-review",
+    "solar-witness-test-package",
+    "wind-diaphragm-shear"
+  ],
+  "runs": [
+    {
+      "id": "gpt-site-baseline",
+      "task_id": "data-center-site-model",
+      "model": "openai/gpt-oss-120b",
+      "measured": true,
+      "score": 0.0,
+      "result_kind": "ok",
+      "finished_utc": "2026-12-27T15:51:42+00:00",
+      "source_commit": "2d47672342a0211f5244ecd9e2058eb6a6edef7a",
+      "profile": "baseline, 8-call cap",
+      "source_report": "validation/site-pilot-evidence-001/pilot-evidence.json",
+      "source_report_sha256": "5cab412b47f173e9ff4a71a67f57fdca9a304c59a07823357ebe4958ef1ba950",
+      "official_result_sha256": "6f86cfcbe0e5d21e08a5607c410b005d794fd0ec33b878816f27f00b87ab1364",
+      "observed_categories": [
+        "api_failure"
+      ],
+      "category_evidence": [
+        {
+          "path": "research/PILOT_RESULTS.md",
+          "sha256": "d38b952740ee0b304952f19ada8024240d6000dc7ed93b3ad34d6a24e749ce1f",
+          "kind": "sanitized_completed_pilot_report",
+          "categories": [
+            "api_failure"
+          ]
+        }
+      ],
+      "unmeasured_reason": null
+    },
+    {
+      "id": "qwen-site-baseline",
+      "task_id": "data-center-site-model",
+      "model": "qwen/qwen3.8-27b",
+      "measured": true,
+      "score": 0.0,
+      "result_kind": "ok",
+      "finished_utc": "2026-12-27T15:57:14+00:00",
+      "source_commit": "2d47672342a0211f5244ecd9e2058eb6a6edef7a",
+      "profile": "baseline, 8-call cap",
+      "source_report": "validation/qwen-site-pilot-evidence-001/pilot-evidence.json",
+      "source_report_sha256": "b89f63e7d690079387c39098711997f23f5f64450d1ca6cdd1c451661f4d5ee7",
+      "official_result_sha256": "96b9b4ee45e092e790ed3b93bd08e5606755d7e33609c0755edf312e9f7e09c0",
+      "observed_categories": [
+        "api_failure"
+      ],
+      "category_evidence": [
+        {
+          "path": "research/PILOT_RESULTS.md",
+          "sha256": "d38b952740ee0b304952f19ada8024240d6000dc7ed93b3ad34d6a24e749ce1f",
+          "kind": "sanitized_completed_pilot_report",
+          "categories": [
+            "api_failure"
+          ]
+        }
+      ],
+      "unmeasured_reason": null
+    },
+    {
+      "id": "qwen-site-r2",
+      "task_id": "data-center-site-model",
+      "model": "qwen/qwen3.8-27b",
+      "measured": true,
+      "score": 0.0,
+      "result_kind": "ok",
+      "finished_utc": "2026-12-27T16:10:48+00:00",
+      "source_commit": "d7a45d6b57bb26471b88a3a249cd9782b866533d",
+      "profile": "r2, 8-call cap",
+      "source_report": "validation/qwen-site-pilot-evidence-r2-001/pilot-evidence.json",
+      "source_report_sha256": "40210834afc35cfe6b0840a91a0e2148d565fb113af78ebc6ddd278755c4ae3f",
+      "official_result_sha256": "a86188a41e9446b0aa432e0dd37b727e9f603cf05bed287ac88b6775e034c352",
+      "observed_categories": [
+        "request_limit"
+      ],
+      "category_evidence": [
+        {
+          "path": "research/PILOT_RESULTS.md",
+          "sha256": "d38b952740ee0b304952f19ada8024240d6000dc7ed93b3ad34d6a24e749ce1f",
+          "kind": "sanitized_completed_pilot_report",
+          "categories": [
+            "request_limit"
+          ]
+        }
+      ],
+      "unmeasured_reason": null
+    },
+    {
+      "id": "gpt-site-16",
+      "task_id": "data-center-site-model",
+      "model": "openai/gpt-oss-120b",
+      "measured": false,
+      "score": null,
+      "result_kind": "checks failed",
+      "finished_utc": "2026-12-27T16:41:19+00:00",
+      "source_commit": "d6b435642271bce0d70e087ad8a484c6e7c9018f",
+      "profile": "16-call cap",
+      "source_report": "validation/free-pilot-site-16-001-evidence/pilot-evidence.json",
+      "source_report_sha256": "c92030f2f411d11d09b509982a7d75baa74607c8eb11faacc1fbd7c52d7089a5",
+      "official_result_sha256": "a33edba37d22baca65a7b1e0fac647c35985479b3c29637925393d74c0fca2c8",
+      "observed_categories": [],
+      "category_evidence": [],
+      "unmeasured_reason": "grader_failure",
+      "unmeasured_evidence": {
+        "path": "research/PILOT_RESULTS.md",
+        "sha256": "b61dcc158915a8db53826373be2f02e39ab63f9f2212709696b6f41c0f4d3cab",
+        "kind": "sanitized_completed_pilot_report"
+      }
+    },
+    {
+      "id": "qwen-site-16",
+      "task_id": "data-center-site-model",
+      "model": "qwen/qwen3.8-27b",
+      "measured": true,
+      "score": 0.0,
+      "result_kind": "ok",
+      "finished_utc": "2026-12-27T17:06:03+00:00",
+      "source_commit": "d6b435642271bce0d70e087ad8a484c6e7c9018f",
+      "profile": "16-call cap",
+      "source_report": "validation/qwen-site-pilot-evidence-16-001/pilot-evidence.json",
+      "source_report_sha256": "1d84ff5ba4589869b16044f32717cbcb3247687d30bd8706cd19eb5cc1a97170",
+      "official_result_sha256": "c8f439c3d34d1d27c2f947c6d4f0a8c990a0e4270c60a8d6c4da3d79588195c3",
+      "observed_categories": [
+        "api_failure"
+      ],
+      "category_evidence": [
+        {
+          "path": "research/PILOT_RESULTS.md",
+          "sha256": "d38b952740ee0b304952f19ada8024240d6000dc7ed93b3ad34d6a24e749ce1f",
+          "kind": "sanitized_completed_pilot_report",
+          "categories": [
+            "api_failure"
+          ]
+        }
+      ],
+      "unmeasured_reason": null
+    },
+    {
+      "id": "gpt-wind-review24-r2",
+      "task_id": "wind-diaphragm-shear",
+      "model": "openai/gpt-oss-120b",
+      "measured": true,
+      "score": 0.0,
+      "result_kind": "ok",
+      "finished_utc": "2026-12-27T17:30:39+00:00",
+      "source_commit": "71c20263ff44390b6f59213552cc52555caa49e5",
+      "profile": "full review, 24-call cap",
+      "source_report": "validation/wind-review24-r2-evidence-001/pilot-evidence.json",
+      "source_report_sha256": "e691cdeb16c2a50d0dc42c06a724fa2c2f3f1940165d6b445dada66e7064e0f0",
+      "official_result_sha256": "fbae226157743477a1f4d02ca6a16e04efa9b1457a8d3da968e7c69843938000",
+      "observed_categories": [
+        "api_failure",
+        "format_failure",
+        "input_limit"
+      ],
+      "category_evidence": [
+        {
+          "path": "research/PILOT_RESULTS.md",
+          "sha256": "d38b952740ee0b304952f19ada8024240d6000dc7ed93b3ad34d6a24e749ce1f",
+          "kind": "sanitized_completed_pilot_report",
+          "categories": [
+            "api_failure",
+            "format_failure",
+            "input_limit"
+          ]
+        },
+        {
+          "path": "validation/WIND_ARTIFACT_AUDIT.md",
+          "sha256": "aa7e21add0b6991d9fecf100cb6a67a5c3f88b60608d3e8b3240a2aca35dd9a3",
+          "kind": "bounded_official_format_feedback_audit",
+          "categories": [
+            "format_failure"
+          ]
+        }
+      ],
+      "unmeasured_reason": null,
+      "format_failure_summary": "Required schedule sheets empty; no scenarios evaluated."
+    },
+    {
+      "id": "sponsored-wind32-001",
+      "task_id": "wind-diaphragm-shear",
+      "model": "openai/gpt-oss-120b",
+      "declared_model_api": "google-cloud/gpt-oss-120b",
+      "provider": "Groq Free",
+      "provider_model": "openai/gpt-oss-120b",
+      "grouping_basis": "Exact Groq GPT-OSS 120B through a local sponsored-name alias; no competition-gateway equivalence claim.",
+      "measured": true,
+      "score": 0.0,
+      "result_kind": "ok",
+      "finished_utc": "2026-12-27T19:22:44.508752+00:00",
+      "source_commit": "813788b1bef2343ae43244c19c21cd988d13c1b2",
+      "profile": "Alias, 32-call cap",
+      "source_report": "validation/sponsored-wind32-001-evidence/pilot-evidence.json",
+      "source_report_sha256": "ba5fb385b8e007cc9ed0d06b8d3245a67f5fbbc4a62e61cd68f6e3088763ed93",
+      "official_result_sha256": "fb0d44741df97c990632b45e6e292614880bd6f0c2547906a79c07a2e6b14d6b",
+      "observed_categories": [
+        "api_failure",
+        "format_failure"
+      ],
+      "category_evidence": [
+        {
+          "path": "research/PILOT_RESULTS.md",
+          "sha256": "d38b952740ee0b304952f19ada8024240d6000dc7ed93b3ad34d6a24e749ce1f",
+          "kind": "sanitized_completed_pilot_report",
+          "categories": [
+            "api_failure",
+            "format_failure"
+          ]
+        },
+        {
+          "path": "validation/SPONSORED_WIND32_DIAGNOSTICS.md",
+          "sha256": "73d5814da7f2dc4e475392308b6d6aee40a3183f853cca3a2049002d5ef565b0",
+          "kind": "bounded_metadata_and_official_format_feedback",
+          "categories": [
+            "api_failure",
+            "format_failure"
+          ]
+        }
+      ],
+      "unmeasured_reason": null,
+      "safe_api_code": "tool_use_failed",
+      "format_failure_summary": "Three required files missing; schedule workbook rejected as not a ZIP container; no scenarios evaluated.",
+      "api_failure_phase": "work_before_tools"
+    },
+    {
+      "id": "recovery-wind32-001",
+      "task_id": "wind-diaphragm-shear",
+      "model": "openai/gpt-oss-120b",
+      "measured": true,
+      "score": 0.0,
+      "result_kind": "ok",
+      "finished_utc": "2026-12-27T19:51:16.392750+00:00",
+      "source_commit": "cc6cc83bed6cdac0970a38e3b7b15546374e92a1",
+      "profile": "matched wind32 bounded profile, once-per-phase tool-use recovery",
+      "source_report": "validation/recovery-wind32-001-evidence/pilot-evidence.json",
+      "source_report_sha256": "80234dde8b27ba110220a477687d508136a4919733b9edfde28521e043aa42e1",
+      "official_result_sha256": "4abb7a62d1337422e1b1c8982345a0583d13bb79ec064e799936405af79bf0f9",
+      "declared_model_api": "google-cloud/gpt-oss-120b",
+      "provider": "Groq Free",
+      "exact_provider_model": "openai/gpt-oss-120b",
+      "grouping_note": "Local sponsored-name alias routes to the exact Groq model; no competition-gateway equivalence.",
+      "observed_categories": [
+        "api_failure",
+        "format_failure"
+      ],
+      "category_evidence": [
+        {
+          "path": "validation/RECOVERY_WIND32_DIAGNOSTICS.md",
+          "sha256": "f03a0bb98cedb369ddb1ccce3d55aae3be9aaf9d7beb5d666a693401c9b28f93",
+          "kind": "sanitized_completed_run_diagnostics",
+          "categories": [
+            "api_failure",
+            "format_failure"
+          ]
+        }
+      ],
+      "safe_api_code": "tool_use_failed",
+      "api_failure_phase": "repair",
+      "recovery_events": {
+        "work": 1,
+        "repair": 1
+      },
+      "unmeasured_reason": null
+    }
+  ],
+  "model_grouping_note": "Exact Groq GPT-OSS 120B through a local sponsored-name alias; no competition-gateway equivalence claim.",
+  "categories": {
+    "api_failure": {
+      "code": "API",
+      "label": "Model/API failure",
+      "definition": "A phase stopped on a recorded model/API failure. This is not an inferred engineering reasoning defect."
+    },
+    "format_failure": {
+      "code": "FMT",
+      "label": "Official format rejection",
+      "definition": "Official verifier feedback rejected required delivery/format checks before scenario evaluation."
+    },
+    "request_limit": {
+      "code": "REQ",
+      "label": "Request-limit stop",
+      "definition": "A controller phase stopped at its request-attempt limit."
+    },
+    "input_limit": {
+      "code": "IN",
+      "label": "Input-limit stop",
+      "definition": "A controller phase stopped at the observed-input-token threshold."
+    }
+  }
+}

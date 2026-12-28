@@ -147,6 +147,7 @@ def summarize(label: str, data: dict, task_ids: list[str], prices: dict | None =
                       "manual_failure_categories": sorted(set(tags))})
     measured = [t for t in tasks if t["measured"]]
     recorded = [t for t in tasks if t["task"] in by_id]
+    token_coverage = sum(t["tokens"] is not None for t in recorded)
     costs_known = bool(recorded) and all(t["cost_usd_estimate"] is not None for t in recorded)
     return {
         "label": label, "model": model, "expected_tasks": len(task_ids),
@@ -157,9 +158,9 @@ def summarize(label: str, data: dict, task_ids: list[str], prices: dict | None =
                                if measured else None),
         "recorded_runtime_seconds": sum(t["seconds"] or 0 for t in tasks),
         "runtime_coverage_tasks": sum(t["seconds"] is not None for t in recorded),
-        "token_coverage_tasks": sum(t["tokens"] is not None for t in recorded),
-        "recorded_token_totals": {k: sum((t["tokens"] or {}).get(k, 0) for t in tasks)
-                                  for k in ("input", "cache", "output")},
+        "token_coverage_tasks": token_coverage,
+        "recorded_token_totals": ({k: sum((t["tokens"] or {}).get(k, 0) for t in tasks)
+                                  for k in ("input", "cache", "output")} if token_coverage else None),
         "recorded_harness_cost_usd_estimate": (
             sum(t["cost_usd_estimate"] for t in recorded) if costs_known else None),
         "cost_scope": "Recorded harness trials only; excludes judge, retries omitted by results, cloud compute, taxes and unreported usage.",
@@ -257,8 +258,11 @@ def render_reports(runs: list[dict], destination: Path) -> None:
                 continue
             # The bundled engine reports total prompt tokens including cache reads.
             # Output includes reasoning tokens as reported by the provider.
-            eligible_compute.append({**run, "recorded_total_tokens":
-                                     run["recorded_token_totals"]["input"] + run["recorded_token_totals"]["output"]})
+            record = dict(run)
+            if metric_name == "tokens":
+                record["recorded_total_tokens"] = (run["recorded_token_totals"]["input"]
+                                                   + run["recorded_token_totals"]["output"])
+            eligible_compute.append(record)
         if eligible_compute:
             write_csv(destination / f"score-vs-{metric_name}.csv",
                       ["label", "model", "full_set_mean", field], eligible_compute)

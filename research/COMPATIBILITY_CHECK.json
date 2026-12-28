@@ -1,0 +1,123 @@
+{
+  "scope": "Official local compatibility check, not a benchmark or submission",
+  "run": "final-proxy-kit-check-001",
+  "source_commit": "cc6cc83bed6cdac0970a38e3b7b15546374e92a1",
+  "kit_commit": "40357c967e22240509792623c54ffd4a61e044d3",
+  "model_api": "google-cloud/gpt-oss-120b",
+  "local_provider": "Groq Free",
+  "start_utc": "2026-12-28T11:02:16.529256+00:00",
+  "end_utc": "2026-12-28T11:20:30.349183+00:00",
+  "date_utc": "2026-12-28",
+  "wall_seconds": 1093.82,
+  "exit_code": 0,
+  "official_ready": true,
+  "stages": [
+    {
+      "name": "submission.yaml",
+      "status": "pass"
+    },
+    {
+      "name": "files",
+      "status": "pass"
+    },
+    {
+      "name": "build",
+      "status": "pass"
+    },
+    {
+      "name": "model",
+      "status": "pass"
+    },
+    {
+      "name": "listen",
+      "status": "pass"
+    },
+    {
+      "name": "smoke",
+      "status": "pass"
+    },
+    {
+      "name": "mcp",
+      "status": "warn"
+    },
+    {
+      "name": "cancel",
+      "status": "pass"
+    },
+    {
+      "name": "artifacts",
+      "status": "warn"
+    }
+  ],
+  "recorded_usage": {
+    "observed_call_attempts": 15,
+    "observed_input_tokens": 7316,
+    "observed_output_tokens": 300,
+    "cached_input_subset": 0,
+    "observed_metered_harness_attempts": 7,
+    "unmetered_attempts": 8,
+    "proxy_upstream_requests_attempted": 15
+  },
+  "stage_usage": [
+    {
+      "stage": "smoke",
+      "observed_input_tokens": 4901,
+      "observed_output_tokens": 217,
+      "cached_input_subset": 0,
+      "usage_available": true,
+      "harness_call_attempts": 9,
+      "harness_unmetered_attempts": 4,
+      "telemetry_input_observed_not_added": 4901,
+      "task_protocol_requests_excluded_from_model_count": 4,
+      "ambiguous_numeric_summaries": false
+    },
+    {
+      "stage": "mcp",
+      "observed_input_tokens": 2415,
+      "observed_output_tokens": 83,
+      "cached_input_subset": 0,
+      "usage_available": true,
+      "harness_call_attempts": 6,
+      "harness_unmetered_attempts": 4,
+      "telemetry_input_observed_not_added": 2415,
+      "task_protocol_requests_excluded_from_model_count": 13,
+      "ambiguous_numeric_summaries": false
+    },
+    {
+      "stage": "cancel",
+      "observed_input_tokens": null,
+      "observed_output_tokens": null,
+      "cached_input_subset": null,
+      "usage_available": false,
+      "harness_call_attempts": null,
+      "harness_unmetered_attempts": null,
+      "telemetry_input_observed_not_added": null,
+      "task_protocol_requests_excluded_from_model_count": null,
+      "ambiguous_numeric_summaries": false
+    }
+  ],
+  "warning_evidence": {
+    "mcp_protocol_completed": true,
+    "mcp_output_mismatch_reported": true,
+    "artifact_usable_tasks": 1,
+    "artifact_missing_tasks": 28,
+    "warning_details_excluded": true
+  },
+  "credentials_removed": 2,
+  "process_groups_started": 3,
+  "process_groups_stopped": 3,
+  "new_container_absence_verified": true,
+  "new_residual_container_count": 0,
+  "provider_quota_latched": null,
+  "limitations": [
+    "Stage details, model text, reasoning and raw errors are excluded.",
+    "Official readiness is technical local-check evidence, not engineering correctness, full coverage, or a submitted release.",
+    "Groq local routing does not establish exact competition gateway equivalence.",
+    "Only smoke/MCP structured token totals are added. Model/cancel token usage and other unreported usage remain unknown.",
+    "Unmetered count is inferred as upstream total minus known metered harness attempts; it is not billed usage.",
+    "Task protocol request counts and duplicate summaries are not model-call counts. Output reservations and cache are not added twice.",
+    "Actual UTC date governs this event; earlier-day ledger totals are not merged into current-day quota.",
+    "No exact remaining quota or monetary cost is inferred; hard spending authorization remains zero.",
+    "Cleanup verifies process groups, two credential paths and new container absence; Docker networks were not assessed."
+  ]
+}

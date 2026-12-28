@@ -40,7 +40,7 @@ def render_architecture():
     text(d,(70,163),"One declared model across all roles • Fresh reviewer context • Bounded resources",25,MUTED)
     boxes=[(70,260,370,450,"01  Project inputs",["Task and requirements","Files, drawings, MCP"]),
            (460,260,760,450,"02  Engineer",["Compute and create","Save deliverables early"]),
-           (850,260,1150,450,"03  Reviewer",["Reopen and recompute","Return evidenced checks"]),
+           (850,260,1150,450,"03  Reviewer",["Fixed read-only inspection","Bounded scalar checks"]),
            (850,540,1150,730,"04  Repair",["Address specific defects","Reopen changed outputs"]),
            (1240,260,1530,450,"05  Finish",["Delivery manifest","Verification status"])]
     for x1,y1,x2,y2,title,lines in boxes:
@@ -54,12 +54,14 @@ def render_architecture():
     arrow(d,(910,490),(910,450))
     text(d,(70,550),"Shared task workspace",28)
     text(d,(70,600),"Tools and files stay inside the competition protocol.",23,MUTED)
-    text(d,(70,640),"Reviewer shell restraint is instructed, not sandbox-enforced.",21,MUTED)
+    text(d,(70,640),"Reviewer: fixed read-only tools; no arbitrary shell.",21,MUTED)
+    text(d,(70,676),"Unsupported format checks remain unverified.",21,MUTED)
+    text(d,(70,712),"MCP read-only is provider-declared; no OS-wide sandbox.",20,MUTED)
     d.rounded_rectangle((70,805,1530,925),radius=16,outline=LINE,width=2)
     text(d,(100,827),"Shared governor",26,ACCENT)
-    text(d,(380,830),"Request attempts  /  Output tokens  /  Phase clocks  /  Final-response reserve",25)
+    text(d,(380,830),"Request attempts  /  Output tokens  /  Phase clocks  /  Review call reserve",25)
     text(d,(100,875),"Budget or time limit → finish with current manifest and explicit incomplete status",22,MUTED)
-    text(d,(70,975),"Architecture illustration • Benchmark performance has not yet been measured",21,MUTED)
+    text(d,(70,975),"Architecture illustration • No performance data shown",21,MUTED)
     im.save(OUT/"architecture.png")
 
 def render_cover():

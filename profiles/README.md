@@ -39,7 +39,9 @@ Default behavior is preserved when `PLE_REQUEST_MAX_BYTES=0`,
 `PLE_MIN_REQUEST_INTERVAL_SEC=0`, `TOOL_RESULT_CHARS=30000` and
 `MCP_CATALOG_ONLY=0`. The first two controls are disabled by default.
 
-`PLE_REQUEST_BUDGET_HINTS=1` enables a separate, unmeasured ablation (default `0`).
+`PLE_REQUEST_BUDGET_HINTS=1` enables request-budget guidance (default `0`).
+Both completed wind32 profiles enabled it, but no controlled comparison isolates
+its effect; those mixed-profile results establish no hints benefit.
 Each ordinary worker or repair request receives the remaining phase/global request
 allowance, including that attempt and accounting for retries and compaction. At
 three or fewer attempts, it adds guidance to save and reopen required deliverables

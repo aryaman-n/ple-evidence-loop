@@ -1,30 +1,30 @@
 # PLE Evidence Loop
 
-A working implementation candidate for Google's Physical-Engineering's Last Exam harness competition. **Not yet evaluated on PLE and not ready to submit.** No benchmark score is claimed.
+**Release-preparation snapshot — 2026-12-28. Local-profile kit checks complete; not submitted.** Current recovery runtime `cc6cc83bed6cdac0970a38e3b7b15546374e92a1` passes 85 standalone offline tests and official configuration validation; 21 focused review tests also pass. The working tree has 87 tests including two reporting additions; its latest full suite passed in 7.328 seconds. Its frozen local GPT32 profile passed the completed official kit check (`ready=true`, with MCP/artifact warnings); its recovery benchmark remains measured 0.0. Main Neon manifest and artifact validation passed separately; Neon has not been live-tested. Completed runtime 813788b passed 78 tests and its official local build (115 MiB / 120,643,723 bytes, 41 seconds).
 
-Private source repository: [aryaman-n/ple-evidence-loop](https://github.com/aryaman-n/ple-evidence-loop). The source checkpoint is backed up to this private repository. An evaluated release with matching artifacts, reviewer GitHub App access and final public access remain pending.
+Seven limited pilot runs scored 0.0; one separate GPT site run is unmeasured after grader failure. Distinct measured coverage is GPT 2/29 and Qwen 1/29 across different frozen profiles. The matched wind control is unrun, so no reviewer benefit is demonstrated. Wind32 exercised the reviewer restriction on 813788b; the recovery retry on cc6cc83 also scored zero. Its ZIP passed CRC but contained five empty members. [Full pilot evidence](research/PILOT_RESULTS.md), [write-up draft](WRITEUP_DRAFT.md), [rules/readiness](RULES_AND_READINESS.md).
 
-**Current spending limit: $0 total.** This supersedes the earlier $500 authorization. No paid APIs, judging, cloud compute, storage, or other paid resources may be used. No paid resources have been used by this work.
+The private source repository is [aryaman-n/ple-evidence-loop](https://github.com/aryaman-n/ple-evidence-loop). Publication, repository-sharing permission and reviewer/public access remain pending at this snapshot. The accepted artifacts retain the disclosed generating-profile mismatch. The portable source archive is generated from the final release commit outside this repository. Architecture artwork now reflects the current reviewer; it illustrates control flow, not performance.
 
-The official `custom-openai` streaming engine is extended with artifact-first work, an independent review context, bounded repairs, and a shared resource governor. See [WRITEUP_DRAFT.md](WRITEUP_DRAFT.md) and [NOTICE](NOTICE) for design and attribution. Code is Apache-2.0; original documentation is CC BY 4.0.
+Partial figures are prepared: [Figure 2, individual-task score versus reported tokens](media/partial_score_tokens.png), [Figure 3, observed failure breakdown](media/partial_failure_breakdown.png), and [supplemental coverage](media/partial_coverage.png). They include all seven measured-zero runs through the completed recovery retry, plus the separately identified unmeasured grading failure. Full-29 failure/scaling evidence remains incomplete. [Coverage method](research/PARTIAL_COVERAGE_FIGURE.md), [token method](research/PARTIAL_SCORE_TOKENS_FIGURE.md), [failure method](research/PARTIAL_FAILURE_BREAKDOWN_FIGURE.md).
 
-## Local tests
+## Runtime and limitations
 
-Python 3.12 is recommended. Install `requirements.txt` into a virtual environment, then run from this directory:
+The official `custom-openai` engine is extended with artifact-first work, a separate reviewer context, bounded repair, and shared resource accounting. The reviewer now has fixed read-only file/directory/ZIP inspection, bounded UTF-8/member reads, and scalar arithmetic. Arbitrary shell, write, and edit tools are removed and rejected at dispatch. Images, file reads, and provider-declared read-only MCP tools remain. This is not an OS-wide sandbox; MCP declarations are trusted. General PDF/Office/IFC/CAD validation is not supplied by these fixed tools, and unsupported checks must remain incomplete.
+
+The reviewer restriction was exercised in wind32, which still scored zero; changed settings and no matched control prevent a benefit claim. A separate four-request synthetic MCP exercise succeeded; it used an in-memory bridge, not Docker, the actual proxy, or the full phase controller. The earlier private official check on frozen 71c2026 passed build/model/listen/smoke/cancel but ended `ready=false` for missing artifacts, with files/MCP warnings. That is not a full-check pass or submission readiness.
+
+Code is Apache-2.0; original documentation is CC BY 4.0. Upstream attribution is retained in [NOTICE](NOTICE). No entrant implementation or hand-improved benchmark artifact is used.
+
+## Local verification and evaluation
+
+Use Python 3.12 and `requirements.txt`, then run:
 
 ```sh
 python -m unittest discover -s tests -v
 ```
 
-Tests use synthetic fixtures and mocked model replies. They spend no model credits and are not benchmark evaluation.
-
-The [optional local pilot profile](profiles/README.md) reduces outputs and tool results, requests MCP schemas on demand, and adds request pacing and a serialized-byte guard. It is untested against a live provider and must not be reported as the default reviewed harness.
-
-Current software suite: **42 passed**, including regressions for unfinished-stream usage, optional request-size guards, and request pacing. The earlier checkpoint passed 34 tests. The current code, including the optional free-pilot controls, passes official `kit validate` and `kit build`; the new bundle is 115 MiB.
-
-## Official validation and evaluation
-
-Keep this entry in its own Git repository beside the [official kit](https://github.com/google-research/ple). The starter used kit commit `40357c967e22240509792623c54ffd4a61e044d3`. From the kit directory:
+From the sibling official kit checkout (pinned `40357c967e22240509792623c54ffd4a61e044d3`):
 
 ```sh
 uv run python -m kit validate ../ple-entry
@@ -32,36 +32,15 @@ uv run python -m kit build ../ple-entry
 uv run python -m kit check ../ple-entry --env-file local.env --cancel-test
 uv run python eval/run.py ../ple-entry --env-file local.env --trials 1
 uv run python -m kit artifacts ../ple-entry
-uv run python eval/run.py --artifacts ../ple-entry --env-file local.env
 ```
 
-Commands that contact model or judge endpoints may run only with verified free access and no possibility of paid usage under the current $0 limit. Groq’s signed-in account is confirmed Free, with actual organization limits checked, but no API key exists or is configured locally. No live model call has been made. Keep credentials in `local.env` in the **kit directory, outside this entry**. Do not paste keys into chat or commit them. The official model proxy requires `MODEL_PROXY_URL` and `MODEL_PROXY_KEY`; its usual Vertex configuration is billed and is not authorized now. Judge settings are described in the official `eval/README.md`.
+Model/judge commands require verified free access under the **hard $0 total limit**. Keep credentials and gated data outside this repository; never commit keys. Groq remains Free with a private local key. No paid resources have been used. Token guards alone are not billing controls.
 
-Dataset access is approved and the user-approved official Hugging Face OAuth CLI login succeeded; local authentication is available. The canonical private archive `../private-data/ple-dev-a10b6d1b56534e2b029615b9df903e13d0a20ad7.tar.gz` is fully verified: 33,416 files, 955,890,946 uncompressed bytes, 29 tasks, and all 166 unique LFS objects checked. Extract it on a case-sensitive Linux host; the raw Git checkout and original partial download are not usable evaluation directories. A verified subset for the site-model pilot has now been transferred to a free Linux Codespace. Remote local-Docker preflight and the local-only pilot build have passed; API credential creation remains pending; the site-model pilot does not need a model judge.
-
-The live competition also permits personal API or local-model evaluation and switching to the sponsored target before submission, with the local model/judge disclosed. Use separate entry checkouts for comparisons so artifacts remain attributable. The submitted runtime calls only its declared model.
-
-Install Harbor in the evaluation machine using the pinned official command:
-
-```sh
-uv tool install harbor==0.20.0 --with websockets
-```
-
-The current Mac has 8 GB physical RAM and Docker about 3.83 GiB, leaving little headroom against the official declared container limits. This is a poor fit for real evaluation, not a formal prohibition: container CPU/RAM settings are caps, not reservations, and the inspected kit uses their sum to estimate concurrency rather than reject a smaller host. The guide recommends 6 CPUs / 16.25 GB for the largest stack; actual usage may be lower. [Official evaluation guide](https://github.com/google-research/ple/blob/main/eval/README.md), [concurrency code](https://github.com/google-research/ple/blob/main/eval/run.py), [Docker cap semantics](https://docs.docker.com/engine/containers/resource_constraints/).
-
-The verified GitHub browser account is `aryaman-n`; connector account `hades-02` is different. Codespaces initially showed unused 120 core-hours / 15 GB-month and an explicit $0 budget with “Usage blocked.” GitHub CLI authentication is complete, and an included-quota 4-core Codespace was prepared and is now verified stopped. It is verified x86_64 with local Docker reporting 16,770,457,600 memory bytes; the OS reports 15,993 MiB RAM. Initial free disk was about 13 GB. Remote preparation completed: official local-Docker preflight and the local-only pilot build passed, producing a 115 MiB bundle with reported build time of 48 seconds. At completion, `/workspaces` showed 32 GB total / 14 GB used / 16 GB free. Shutdown is now verified by the API; the Codespace is stopped. This build is not a live model test, PLE score, or competition-readiness result. Current included-quota consumption has not yet been reconciled. No paid usage or model call has occurred. The 4-core choice covers the conservative 4-CPU / 8.25-GiB site-model pilot envelope. Larger unchanged tasks may also be attempted sequentially because summed caps are not an admission threshold; completion, OOM risk, timing effects and score comparability remain unmeasured. Use Docker local to the evaluation host; remote `DOCKER_HOST` is unsupported. [Current feasibility review](research/ZERO_COST_FEASIBILITY.md).
+Both task hosts are verified Shutdown. The final check host was confirmed stopped by API on 2026-12-28 at 11:46:07 UTC. Check cleanup removed two credentials, stopped three of three process groups and verified no new containers. Its 60-minute idle / 1,440-minute retention settings remain. The $0 block remains. [Next steps](SETUP_NEXT.md), [experiment plan](research/EXPERIMENT_PLAN.md), [all-task feasibility](research/TASK_FEASIBILITY.md).
 
 ## Submission
 
-Deadline observed on Kaggle: **2027-01-05 23:59 UTC**. A valid entry needs the evaluated code, generated unpacked artifacts, passing official checks, a GitHub repository, and a Kaggle write-up of no more than 2,000 words. Include a cover image, architecture figure, score-versus-compute plot, and a 29-task failure breakdown. The cross-model rubric asks for all 29 tasks on at least two models.
-
-After real evaluation, retain the generated manifest unchanged, commit matching code and artifacts, and run `kit check` until it explicitly reports `ready to submit`. The final SHA comes from `git rev-parse HEAD`. Add the repo under Project Links, the SHA at the top of the write-up, and submit rather than leaving a draft. Confirm the live rules before submission.
-
-## Limitations
-
-The hypothesis that review improves score/cost is untested. Reviewer Bash access is instructed read-only, not sandbox-enforced. Model-generated verification can be wrong. Token and call caps do not guarantee a dollar cap, and provider invoices may include usage missing from interrupted replies. Original project files and hidden task content are not persisted in harness logs; evaluator-managed logs and required dev artifacts are separate.
-
-Image inspection supports PNG/JPEG files in the task container. Image-only MCP responses are not currently forwarded as multimodal input; the agent must obtain/render a task file or use text-based tool evidence. This can limit document/CAD tasks and needs measurement.
+Observed deadline: January 5, 2027, 23:59 UTC. The official main-entry import/review accepted the unchanged recovery export: one usable task, 28 missing, no edited deliverables. It warns that the generating cc6cc83/GPT profile differs from the main Neon profile and later documentation. Artifacts are included in this release tree; publication and final access setup remain pending. The completed local GPT32 kit check reports ready=true; main Neon manifest/artifacts pass offline validation, but Neon has not been live-tested. [Check scope and warnings](research/CHECK_RESULTS.md). [Partial artifact coverage is allowed](https://github.com/google-research/ple/blob/40357c967e22240509792623c54ffd4a61e044d3/docs/artifacts.md); missing tasks score zero, and usable packaging does not imply engineering accuracy. All-29/two-model coverage is a 15-point rubric goal, not an automatic kit rejection rule. The user confirms solo eligibility; Kaggle is signed in and joined; the Writeup editor has title/subtitle/cover and all three figure-gallery uploads, but no final saved body or submission. Full-29 evaluation and failure/scaling evidence remain quality gaps, not a reason to block an otherwise eligible authorized submission.
 
 ## Runtime controls
 

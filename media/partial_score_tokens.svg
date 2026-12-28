@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1620" viewBox="0 0 1200 1620" role="img" aria-labelledby="title desc">
+<title id="title">Partial task score versus reported token use</title>
+<desc id="desc">Individual measured selected-task experiments under mixed frozen profiles. Token totals with unmetered requests are lower bounds. Unmeasured grading failures are excluded. No fitted curve or full-set mean.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<rect x="56" y="48" width="6" height="79" rx="0" fill="#087F72"/>
+<text x="80" y="49" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="17" font-weight="700" fill="#536679">PLE  /  DEVELOPMENT EVIDENCE</text>
+<text x="80" y="82" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="38" font-weight="700" fill="#172D42">Task score vs. reported token use</text>
+<text x="56" y="153" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="24" font-weight="400" fill="#172D42">7 selected-task experiments · Mixed frozen profiles</text>
+<text x="56" y="190" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#536679">Status snapshot: 2026-12-27, through recovery wind32</text>
+<line x1="56" y1="232" x2="1144" y2="232" stroke="#D7DFE7"/>
+<circle cx="76" cy="265" r="8" fill="#2368A2" stroke="white" stroke-width="2"/>
+<text x="95" y="256" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#172D42">GPT-OSS 120B</text>
+<circle cx="336" cy="265" r="8" fill="#AE5A17" stroke="white" stroke-width="2"/>
+<text x="355" y="256" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#172D42">Qwen3.8 27B</text>
+<circle cx="671" cy="265" r="8" fill="#536679" stroke="white" stroke-width="2"/>
+<text x="691" y="256" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#172D42">Site</text>
+<polygon points="801,255 811,265 801,275 791,265" fill="#536679" stroke="white" stroke-width="2"/>
+<text x="821" y="256" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#172D42">Wind</text>
+<text x="952" y="256" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#536679">† Lower bound</text>
+<text x="112" y="309" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="20" font-weight="700" fill="#172D42">Measured individual-task score</text>
+<line x1="112" y1="749" x2="1110" y2="749" stroke="#D7DFE7"/>
+<text x="95" y="740" dominant-baseline="hanging" text-anchor="end" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#536679">0</text>
+<line x1="112" y1="649.5" x2="1110" y2="649.5" stroke="#D7DFE7"/>
+<text x="95" y="640.5" dominant-baseline="hanging" text-anchor="end" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#536679">0.25</text>
+<line x1="112" y1="550.0" x2="1110" y2="550.0" stroke="#D7DFE7"/>
+<text x="95" y="541.0" dominant-baseline="hanging" text-anchor="end" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#536679">0.5</text>
+<line x1="112" y1="450.5" x2="1110" y2="450.5" stroke="#D7DFE7"/>
+<text x="95" y="441.5" dominant-baseline="hanging" text-anchor="end" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#536679">0.75</text>
+<line x1="112" y1="351" x2="1110" y2="351" stroke="#D7DFE7"/>
+<text x="95" y="342" dominant-baseline="hanging" text-anchor="end" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#536679">1</text>
+<line x1="112.0" y1="351" x2="112.0" y2="749" stroke="#E6EBF0"/>
+<text x="112.0" y="768" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#536679">1k</text>
+<line x1="262.2139678363266" y1="351" x2="262.2139678363266" y2="749" stroke="#E6EBF0"/>
+<text x="262.2139678363266" y="768" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#536679">2k</text>
+<line x1="460.7860321636734" y1="351" x2="460.7860321636734" y2="749" stroke="#E6EBF0"/>
+<text x="460.7860321636734" y="768" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#536679">5k</text>
+<line x1="611.0" y1="351" x2="611.0" y2="749" stroke="#E6EBF0"/>
+<text x="611.0" y="768" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#536679">10k</text>
+<line x1="761.2139678363267" y1="351" x2="761.2139678363267" y2="749" stroke="#E6EBF0"/>
+<text x="761.2139678363267" y="768" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#536679">20k</text>
+<line x1="959.7860321636733" y1="351" x2="959.7860321636733" y2="749" stroke="#E6EBF0"/>
+<text x="959.7860321636733" y="768" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#536679">50k</text>
+<line x1="1110.0" y1="351" x2="1110.0" y2="749" stroke="#E6EBF0"/>
+<text x="1110.0" y="768" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#536679">100k</text>
+<line x1="112" y1="351" x2="112" y2="749" stroke="#172D42"/>
+<text x="611.0" y="481" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="25" font-weight="400" fill="#536679">All 7 measured task scores are 0.0.</text>
+<text x="611.0" y="522" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="400" fill="#536679">The plotted points do not establish a compute trend.</text>
+<g><title>A†: GPT-OSS 120B, Site, score 0.0, reported input + output 1,514; unmetered calls 1</title>
+<circle cx="201.88281170686292" cy="749.0" r="9" fill="#2368A2" stroke="white" stroke-width="2"/>
+</g>
+<text x="201.88281170686292" y="711.0" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#2368A2">A†</text>
+<g><title>B†: Qwen3.8 27B, Site, score 0.0, reported input + output 2,002; unmetered calls 1</title>
+<circle cx="262.43057249850665" cy="749.0" r="9" fill="#AE5A17" stroke="white" stroke-width="2"/>
+</g>
+<text x="262.43057249850665" y="711.0" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#AE5A17">B†</text>
+<g><title>C: Qwen3.8 27B, Site, score 0.0, reported input + output 30,348; unmetered calls 0</title>
+<circle cx="851.5829076206228" cy="749.0" r="9" fill="#AE5A17" stroke="white" stroke-width="2"/>
+</g>
+<text x="851.5829076206228" y="711.0" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#AE5A17">C</text>
+<g><title>D†: Qwen3.8 27B, Site, score 0.0, reported input + output 25,305; unmetered calls 1</title>
+<circle cx="812.1999644807584" cy="749.0" r="9" fill="#AE5A17" stroke="white" stroke-width="2"/>
+</g>
+<line x1="812.1999644807584" y1="736.0" x2="812.1999644807584" y2="705.0" stroke="#AE5A17"/>
+<text x="812.1999644807584" y="682.0" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#AE5A17">D†</text>
+<g><title>E†: GPT-OSS 120B, Wind, score 0.0, reported input + output 62,310; unmetered calls 2</title>
+<polygon points="1007.4843178761259,738.0 1018.4843178761259,749.0 1007.4843178761259,760.0 996.4843178761259,749.0" fill="#2368A2" stroke="white" stroke-width="2"/>
+</g>
+<text x="1007.4843178761259" y="711.0" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#2368A2">E†</text>
+<g><title>F†: GPT-OSS 120B, Wind, score 0.0, reported input + output 33,015; unmetered calls 1</title>
+<polygon points="869.8369395029056,738.0 880.8369395029056,749.0 869.8369395029056,760.0 858.8369395029056,749.0" fill="#2368A2" stroke="white" stroke-width="2"/>
+</g>
+<line x1="869.8369395029056" y1="736.0" x2="869.8369395029056" y2="705.0" stroke="#2368A2"/>
+<text x="869.8369395029056" y="682.0" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#2368A2">F†</text>
+<g><title>G†: GPT-OSS 120B, Wind, score 0.0, reported input + output 26,345; unmetered calls 3</title>
+<polygon points="820.9284032514947,738.0 831.9284032514947,749.0 820.9284032514947,760.0 809.9284032514947,749.0" fill="#2368A2" stroke="white" stroke-width="2"/>
+</g>
+<line x1="820.9284032514947" y1="736.0" x2="820.9284032514947" y2="676.0" stroke="#2368A2"/>
+<text x="820.9284032514947" y="653.0" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#2368A2">G†</text>
+<text x="611.0" y="810" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="22" font-weight="400" fill="#172D42">Reported harness input + output tokens (log scale)</text>
+<text x="611.0" y="844" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#536679">Cache is included in input once. † Unmetered requests make this a lower bound.</text>
+<line x1="56" y1="892" x2="1144" y2="892" stroke="#172D42"/>
+<text x="56" y="913" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="15" font-weight="700" fill="#536679">RUN</text>
+<text x="118" y="913" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="15" font-weight="700" fill="#536679">MODEL / TASK</text>
+<text x="388" y="913" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="15" font-weight="700" fill="#536679">PROFILE / REVISION</text>
+<text x="783" y="913" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="15" font-weight="700" fill="#536679">INPUT + OUTPUT</text>
+<text x="996" y="913" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="15" font-weight="700" fill="#536679">UNMETERED CALLS</text>
+<rect x="56" y="942" width="1088" height="43" rx="0" fill="#F7F9FB"/>
+<text x="65" y="954" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#2368A2">A†</text>
+<text x="118" y="954" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172D42">GPT-OSS 120B / Site</text>
+<text x="388" y="954" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#172D42">8-call cap · 2d47672</text>
+<text x="910" y="954" dominant-baseline="hanging" text-anchor="end" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172D42">1,514†</text>
+<text x="1058" y="954" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172D42">1</text>
+<text x="65" y="997" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#AE5A17">B†</text>
+<text x="118" y="997" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172D42">Qwen3.8 27B / Site</text>
+<text x="388" y="997" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#172D42">8-call cap · 2d47672</text>
+<text x="910" y="997" dominant-baseline="hanging" text-anchor="end" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172D42">2,002†</text>
+<text x="1058" y="997" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172D42">1</text>
+<rect x="56" y="1028" width="1088" height="43" rx="0" fill="#F7F9FB"/>
+<text x="65" y="1040" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#AE5A17">C</text>
+<text x="118" y="1040" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172D42">Qwen3.8 27B / Site</text>
+<text x="388" y="1040" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#172D42">r2, 8-call cap · d7a45d6</text>
+<text x="910" y="1040" dominant-baseline="hanging" text-anchor="end" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172D42">30,348</text>
+<text x="1058" y="1040" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172D42">0</text>
+<text x="65" y="1083" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#AE5A17">D†</text>
+<text x="118" y="1083" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172D42">Qwen3.8 27B / Site</text>
+<text x="388" y="1083" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#172D42">16-call cap · d6b4356</text>
+<text x="910" y="1083" dominant-baseline="hanging" text-anchor="end" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172D42">25,305†</text>
+<text x="1058" y="1083" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172D42">1</text>
+<rect x="56" y="1114" width="1088" height="43" rx="0" fill="#F7F9FB"/>
+<text x="65" y="1126" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#2368A2">E†</text>
+<text x="118" y="1126" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172D42">GPT-OSS 120B / Wind</text>
+<text x="388" y="1126" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#172D42">Review, 24-call cap · 71c2026</text>
+<text x="910" y="1126" dominant-baseline="hanging" text-anchor="end" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172D42">62,310†</text>
+<text x="1058" y="1126" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172D42">2</text>
+<text x="65" y="1169" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#2368A2">F†</text>
+<text x="118" y="1169" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172D42">GPT-OSS 120B / Wind</text>
+<text x="388" y="1169" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#172D42">Alias, 32-call cap · 813788b</text>
+<text x="910" y="1169" dominant-baseline="hanging" text-anchor="end" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172D42">33,015†</text>
+<text x="1058" y="1169" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172D42">1</text>
+<rect x="56" y="1200" width="1088" height="43" rx="0" fill="#F7F9FB"/>
+<text x="65" y="1212" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#2368A2">G†</text>
+<text x="118" y="1212" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172D42">GPT-OSS 120B / Wind</text>
+<text x="388" y="1212" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#172D42">Recovery, 32-call cap · cc6cc83</text>
+<text x="910" y="1212" dominant-baseline="hanging" text-anchor="end" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172D42">26,345†</text>
+<text x="1058" y="1212" dominant-baseline="hanging" text-anchor="middle" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#172D42">3</text>
+<line x1="56" y1="1247" x2="1144" y2="1247" stroke="#172D42"/>
+<text x="56" y="1270" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="700" fill="#536679">SCOPE AND LIMITATIONS</text>
+<text x="56" y="1305" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#536679">Each point is one measured task run, not a mean over all 29 public tasks.</text>
+<text x="56" y="1334" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#536679">GPT16 site grading failed: unmeasured and excluded from the numeric plot.</text>
+<text x="56" y="1363" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#536679">Profiles differ; F/G use exact Groq GPT-OSS behind a local sponsored-name alias.</text>
+<text x="56" y="1392" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#536679">Unknown usage is not zero. Synthetic probes and judge work are excluded.</text>
+<text x="56" y="1421" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#536679">Tokens are a resource proxy, not FLOPs, cost, or equal compute across models.</text>
+<text x="56" y="1450" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#536679">No connected or fitted curve, plateau, model superiority, or review benefit is inferred.</text>
+<line x1="56" y1="1510" x2="1144" y2="1510" stroke="#D7DFE7"/>
+<text x="56" y="1532" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#536679">Source: sanitized official run records and bounded usage summaries; hashes accompany this figure.</text>
+<text x="56" y="1562" dominant-baseline="hanging" text-anchor="start" font-family="Arial, DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#536679">Dataset a10b6d1 · Kit 40357c9 · No incomplete trial included</text>
+</svg>

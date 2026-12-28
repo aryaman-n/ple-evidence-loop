@@ -1,6 +1,6 @@
 # PLE rules and current readiness
 
-Verified against live official pages on 2026-12-27. This is a practical summary; the full rules govern.
+Release-preparation snapshot: 2026-12-28. Rules verified against live official pages on 2026-12-27. This is a practical summary; the full rules govern.
 
 ## AI use
 
@@ -21,23 +21,30 @@ The [competition rules](https://www.kaggle.com/competitions/physical-engineering
 4. No more than five team members and one submission per team.
 5. Any required employer/institution authorization if entering on its behalf. Certain sponsor/Kaggle-related employees and affiliates may participate but are not prize-eligible. Winners must satisfy identity, tax, licensing, and other prize-document requirements.
 
-No engineering degree or professional engineering license is listed as an entry requirement. The rubric's comparison with a licensed engineer's workflow is a technical-analysis requirement, not a requirement that the entrant personally hold that license. Eligibility has not been verified for this user.
+No engineering degree or professional engineering license is listed as an entry requirement. The rubric's comparison with a licensed engineer's workflow is a technical-analysis requirement, not a requirement that the entrant personally hold that license. The user explicitly confirmed meeting the age-of-majority, eligible-residence, one-account/team, and applicable employer-permission requirements, and confirmed entering solo. This is user attestation, not independent verification. Kaggle sign-in and joined competition membership have now been observed; the Writeup editor is open, without a final saved body or submission.
 
-## Submission requirements and current status
+## Submission mechanics and current status
 
 Source: [live overview and evaluation rubric](https://www.kaggle.com/competitions/physical-engineerings-last-exam/overview).
 
 | Requirement | Current status |
 |---|---|
 | Submit by January 5, 2027, 23:59 UTC | Pending |
-| Dedicated Kaggle Writeup, at most 2,000 words | Draft saved locally; not submitted |
-| Cover and architecture diagram | Prepared |
-| Score-versus-cost/compute and 29-task failure figures | Missing; require real evaluation |
-| GitHub Project Link and exact 40-character commit SHA | Private source-backup repository [aryaman-n/ple-evidence-loop](https://github.com/aryaman-n/ple-evidence-loop) contains the source checkpoint; evaluated release SHA pending |
+| Dedicated Kaggle Writeup, at most 2,000 words | Local body drafted; Kaggle title/subtitle/cover and three figure uploads prepared; final body not saved/submitted |
+| Cover and architecture diagram | Prepared; architecture refreshed for current reviewer, with no performance-data claim |
+| GitHub Project Link and exact 40-character commit SHA | Private [repository](https://github.com/aryaman-n/ple-evidence-loop); current recovery runtime `cc6cc83bed6cdac0970a38e3b7b15546374e92a1`; exact release SHA will be supplied in the external posting copy |
 | Root harness entry point, submission.yaml, compatible license | Prepared; Apache-2.0 attribution retained |
-| Generated unpacked artifacts, at most 512 MiB / 10,000 files, no LFS/symlinks | Missing |
-| Passing official kit check and kit artifacts | Current configuration/build pass; 42 software tests pass; full check blocked; no artifacts |
-| Public repository at competition close; reviewer GitHub App if private during competition | Repository is private; reviewer App access and final public access pending |
+| Generated unpacked artifact folder within the format/size rules, including at least one usable dev task | Main import/review accepted the unchanged recovery export: one usable task, 28 missing, no edits; changed-harness/model warning retained; artifacts included in this release tree |
+| Passing official kit check and kit artifacts | Frozen cc6 local GPT32 kit check ready=true, exit0, with MCP/artifact warnings. Main Neon manifest/artifact validation passed; main Neon live check not run. [Exact scope](research/CHECK_RESULTS.md) |
+| Public repository at competition close; reviewer GitHub App if private during competition | Repository is private; sharing permission, reviewer App access and final public access pending |
+
+**Technical acceptance is separate from competitive quality.** The [artifact rules](https://github.com/google-research/ple/blob/40357c967e22240509792623c54ffd4a61e044d3/docs/artifacts.md) allow missing dev-task folders with warnings; those tasks score zero. They reject an entry if no dev task has usable artifacts, among other packaging failures. “Usable” means the required artifact layout/path/content checks pass, not a positive engineering grade. A zero-scoring but technically usable export can qualify. The [kit readiness predicate](https://github.com/google-research/ple/blob/40357c967e22240509792623c54ffd4a61e044d3/kit/check.py#L2185) requires no failed or untested checks, smoke not skipped, and no unresolved readiness reason; it does not require all 29 tasks or a positive score.
+
+All-29 evaluation on at least two models is evidence requested for the **15-point cross-model generalizability criterion**. Incomplete coverage weakens that rubric evidence and a competitive claim; it is not by itself a kit rejection. Required write-up visuals and analysis should be supported by the actual available results. Do not defer an otherwise eligible authorized submission solely to chase complete coverage or a higher score.
+
+## Rubric evidence
+
+Partial [score/token](media/partial_score_tokens.png), [failure breakdown](media/partial_failure_breakdown.png), and supplemental [coverage](media/partial_coverage.png) figures include the completed recovery retry. They preserve seven measured zeros, one separately unmeasured grader failure, and unchanged distinct coverage. They do not replace full-29 failure/scaling evidence.
 
 The five Stage 1 criteria total 100 points:
 
@@ -51,8 +58,8 @@ The five Stage 1 criteria total 100 points:
 
 Top 100 eligible Stage 1 entries advance. Stage 2 runs 56 hidden tasks three times each. Prizes rank mean test score among systems on the performance–cost Pareto frontier, with at least 0.138 mean score required for prize eligibility. Software tests alone do not establish any of these performance criteria.
 
-## Verified account and work status
+## Current readiness
 
-The live Hugging Face dataset page confirms account access, and the user-approved official OAuth CLI login completed successfully. Local authentication is available. The canonical private archive for dataset revision `a10b6d1b56534e2b029615b9df903e13d0a20ad7` is complete and verified: 33,416 files, 955,890,946 uncompressed bytes, 29 tasks, and 166 unique LFS objects checked. It preserves case-sensitive paths and must be extracted on a case-sensitive Linux host; the raw checkout and original partial download are not usable evaluation directories. Kaggle sign-in and competition registration remain unresolved; no competition submission has been made.
+The user confirms solo eligibility; this is not independent verification. Kaggle is signed in as Aryaman Vaishya and joined. Its dedicated Writeup editor has title/subtitle/cover and all three figure-gallery uploads, but no final saved body or submission. Hugging Face access, authentication, and dataset archive verification are complete. Groq remains Free, the private local key is configured, and the $0 Codespaces block remains. Both task hosts are verified Shutdown. The final check host was confirmed stopped by API on 2026-12-28 at 11:46:07 UTC. Check cleanup removed two credentials, stopped three of three process groups and verified no new containers. Its 60-minute idle / 1,440-minute retention settings remain. Operational details are in SETUP_NEXT.md.
 
-GitHub CLI authentication as `aryaman-n` succeeded. The account initially showed unused 120 core-hours / 15 GB-month and an explicit Codespaces $0 “Usage blocked” budget. A free-quota 4-core Codespace was prepared and is now verified stopped; its verified host details are: x86_64, local Docker, 16,770,457,600 Docker memory bytes, 15,993 MiB OS RAM, and about 13 GB free disk initially. Verified pilot and unchanged task files are transferred; official local-Docker preflight and the remote local-only pilot build passed (115 MiB bundle; reported 48 seconds). At completion, `/workspaces` had 32 GB total / 14 GB used / 16 GB free. Shutdown is now verified by the API; the Codespace is stopped. This is package/build evidence, not a live model or competition-ready evaluation. Connector account `hades-02` is different. The 4-core option covers a smaller pilot’s conservative declared limits; larger unchanged tasks can potentially run sequentially because caps are not reservations and the inspected kit has no aggregate capacity admission check. Runtime success and score comparability remain unmeasured. Groq Personal / Default Project is confirmed Free; actual limits for the selected GPT-OSS and Qwen models are 10 RPM / 100 RPD / 8,000 TPM / 200,000 TPD. No API key exists or is local yet; user credential-creation completion is pending. Inference ZDR remains Disabled with no setting change. Live inference compatibility and measured resource behavior remain unverified; a compatible free judge is also needed for judge-based tasks. [Resource findings and sources](research/ZERO_COST_FEASIBILITY.md). No development task or paid model/cloud run has been made by this work. The user's latest instruction sets a hard **$0 total spending limit**, superseding the earlier $500 authorization. Free local work may continue; paid calls, billing activation, and paid cloud resources are not authorized. There is no valid PLE score yet.
+Limited measured coverage is GPT 2/29 and Qwen 1/29 across different frozen profiles, with no demonstrated review benefit. Both restricted-reviewer wind32 and its recovery retry scored zero. The retry archive passed CRC but all five members were empty. Main artifact import/review is accepted with missing-task and changed-harness/model warnings; it is not engineering validation. The local GPT32 kit check is complete and reports ready=true with warnings; main Neon offline configuration/artifact checks pass, but Neon has not been live-tested. Artifacts are included in this release tree. Remaining work is publication/access setup, repository-sharing permission and Kaggle final-body save/submission. Full-29 evaluation and failure/scaling evidence remain rubric/quality gaps; they are not additional all-29 kit gates. Detailed results and failure provenance belong in [PILOT_RESULTS.md](research/PILOT_RESULTS.md); operational steps are in [SETUP_NEXT.md](SETUP_NEXT.md).

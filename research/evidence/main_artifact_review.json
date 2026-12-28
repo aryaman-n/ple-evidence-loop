@@ -1,0 +1,26 @@
+{
+  "accepted": true,
+  "absent": false,
+  "unreadable": false,
+  "problems": [],
+  "warnings": [
+    "28 of 29 dev tasks have no folder and count 0: data-hall-mep-routing, fire-test-validation-memo, data-hall-mep-routing-offset, eor-review-corrections, foundation-strategy and 23 more",
+    "the harness changed after these artifacts were made (changed since the run: .gitattributes, .gitignore, PILOT_PROVENANCE.json, PILOT_RUN.md, README.md and 42 more): the reproduction run checks whether this harness gets similar scores"
+  ],
+  "provenance": {
+    "manifest": "ok",
+    "dev_set": "same",
+    "harness": "changed",
+    "edited": []
+  },
+  "counts": {
+    "ok": 1,
+    "empty": 0,
+    "refused": 0,
+    "missing": 28
+  },
+  "scope": "Official main-entry artifact packaging review; not engineering validation or a live Neon model check",
+  "model_api": "google-cloud/gemini-4-neon",
+  "source_sha256": "8b3f97b5594c42d63efed9d7c1516aee92a06c243437d930766da360d98ef598",
+  "date_utc": "2026-12-28"
+}

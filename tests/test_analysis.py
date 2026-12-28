@@ -45,6 +45,22 @@ class AnalysisTests(unittest.TestCase):
         result = analysis.summarize("fixture", fixture([row()]), ["a"], {"synthetic-test-model": PRICE})
         self.assertIsNone(result["recorded_harness_cost_usd_estimate"])
         self.assertEqual(result["token_coverage_tasks"], 0)
+        self.assertIsNone(result["recorded_token_totals"])
+
+    def test_missing_tokens_allow_runtime_report_without_token_plot(self):
+        result = analysis.summarize("fixture", fixture([row()]), ["a"])
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "reports"
+            analysis.render_reports([result], dest)
+            self.assertTrue((dest / "score-vs-runtime.svg").is_file())
+            self.assertFalse((dest / "score-vs-tokens.svg").exists())
+            self.assertIsNone(json.loads((dest / "summary.json").read_text())[0]["recorded_token_totals"])
+
+    def test_explicit_zero_tokens_are_recorded_and_partial_totals_are_lower_bounds(self):
+        zeros = {"input": 0, "cache": 0, "output": 0}
+        result = analysis.summarize("fixture", fixture([row(tokens=zeros), row("b")]), ["a", "b"])
+        self.assertEqual(result["token_coverage_tasks"], 1)
+        self.assertEqual(result["recorded_token_totals"], zeros)
 
     def test_duplicate_or_out_of_range_results_rejected(self):
         for rows in [[row(), row()], [row(score=1.2)], [row(score=float("nan"))], [row("unknown")]]:

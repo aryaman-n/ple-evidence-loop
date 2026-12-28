@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+  "created": "2026-12-28T10:45:48Z",
+  "harness": {
+    "name": "ple-wind32-recovery-r1",
+    "model_api": "google-cloud/gpt-oss-120b",
+    "tree": "7d3142df5a744808bfba1de43702487ad9c61b82d3257135cac5678010f5c141",
+    "files": {
+      "LICENSE": "100644 261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "NOTICE": "100644 65bcb4513c0f6c0260aaee3265af69f3c218178b",
+      "PILOT_PROVENANCE.json": "100644 c6ab6bf2dda49a93c892e1471ce8cfc056649cb4",
+      "PILOT_RUN.md": "100644 021f119369943267216f679f5eb8f734d4c974c8",
+      "engine.py": "100644 1506f00c1df47b324e74d1edc30d04b475936992",
+      "harness.py": "100644 bf3460dcf29d4dc148141fe9b891cefc93f87ae1",
+      "prompts.py": "100644 dbeae07a8431ab79643abe0293a48355ca6cf6cf",
+      "requirements.txt": "100644 13ba6dbe5a230d71da63dd42ee49e86f580056dc",
+      "review_tools.py": "100644 cdf86dbde91189b07eca8d79971406df739be1d8",
+      "serve.py": "100644 822b9897c5f9c5fbab21280611f9a68c7a41b7f6",
+      "submission.yaml": "100644 b55ab15b5cdf9d7a452c6388fa0b40429ff67d61",
+      "taskbridge.py": "100644 4182fa49a7a7a9c1171eb1ec41743beb627ed1b3"
+    },
+    "commit": "8cb6363f212e5f998d269474b2b51543a7321c26",
+    "dirty": false
+  },
+  "tasks": {
+    "wind-diaphragm-shear": {
+      "run": "recovery-wind32-001",
+      "trial": "wind-diaphragm-shear__BAieG55",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": "7d3142df5a744808bfba1de43702487ad9c61b82d3257135cac5678010f5c141",
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "3a185ab10560baabcef126e2430dc7577a1621e0"
+      },
+      "final_message": "8e1e632e913e3d7849b1e7f727e3acb6772b9245",
+      "deleted": [],
+      "skipped": []
+    }
+  }
+}
